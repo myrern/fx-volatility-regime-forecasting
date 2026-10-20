@@ -7,3 +7,7 @@ CLAUDE.local.md
 .DS_Store
 MST0052_Course_Information*.pdf
 CLAUDE.md
+data/processed/*
+!data/processed/.gitkeep
+LectureNotes/
+presentation/

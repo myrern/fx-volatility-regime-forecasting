@@ -86,18 +86,25 @@ Requires Python 3.11+.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install scikit-learn pandas numpy matplotlib seaborn jupyter yfinance fredapi
+pip install -r requirements.txt
 ```
 
 ## Repository layout
 
-Planned; directories are added as they are needed.
-
 ```
-data/raw/     # downloaded data (git-ignored)
-notebooks/    # exploration and analysis
-src/          # data pull, features, CV splitter, models
-tests/        # including leakage tests for the CV splitter
+data/raw/         # downloaded data (git-ignored)
+data/processed/   # merged, feature-ready dataset (git-ignored)
+notebooks/        # exploration and analysis
+src/
+  data.py         # Yahoo Finance and FRED pull
+  features.py     # feature engineering
+  validation.py   # purged walk-forward CV splitter
+  models.py       # pipelines and baseline ladder
+  evaluation.py   # metrics, threshold tuning, calibration
+  stress_test.py  # 2014-2015 oil-shock run
+tests/
+  test_leakage.py # leakage tests for the CV splitter
+app/              # Streamlit dashboard (added once the model is locked)
 ```
 
 ## Disclaimer
