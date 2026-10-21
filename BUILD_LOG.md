@@ -19,7 +19,8 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 | 9 | Tune `C`; validation curve (U-curve) and learning curve | Done |
 | 10 | k-NN, naive Bayes, SVM, `PolynomialFeatures`: compare and explain why / why not | Done: none beats logistic |
 | 11 | Add remaining feature groups one at a time (Brent, VIX/macro, PCA) | Done (closed after pre-declared final round): no group passes; OVX level is the only candidate variant |
-| 13 | Lock the model; cost-based alert threshold (cutoffs chosen on earlier years) | Done: theory cutoff beats persistence at every r; headline r still to choose |
+| 13 | Lock the model; cost-based alert threshold (cutoffs chosen on earlier years) | Done: theory cutoff beats persistence at every r; headline r = 4 |
+| 14 | Amendment round: HAR regression, GARCH(1,1), scheduled events | Done: none adopted; model locked for good |
 
 ## Fixed settings so far
 
@@ -929,3 +930,42 @@ Even if adopted, it is reported as a variant, not the headline model. After this
 3. Why the cutoff is chosen only on earlier years, and why that tuning is noisy here.
 4. What calibration means, and how the calibration table supports the theory cutoff.
 5. The recall-precision trade-off as r grows.
+
+---
+
+## Step 14: amendment to the lock and last pre-declared round (written before any code was run)
+
+**Why the lock is reopened:** external feedback suggested two new candidate models and one new, forward-looking source. The test set has not been opened, so the lock can be amended, but only through one pre-declared round, written down here first. After this round the model is locked for good, whatever the result.
+
+**Items**
+1. **HAR regression to probability.** Ridge regression (alpha = 1, standardized inputs) of log forward volatility on log 1-day, 5-day and 20-day realized volatility (1-day = |r_t| * sqrt(252)). Probability of a high-volatility label: p = 1 - Phi((ln thr - yhat) / sigma), where thr is the fold's label threshold and sigma is the residual standard deviation on the fold's training rows. Uses the continuous target instead of the yes/no label.
+2. **GARCH(1,1) benchmark.** Constant-mean GARCH(1,1) with normal errors on daily log returns (in percent), fitted on each fold's training rows, then run forward over the validation year with the parameters fixed (the filter only uses past returns). Its 10-day variance forecast gives yhat = log of the forecast annualised 10-day volatility; converted to a probability as in item 1, with sigma from training-fold residuals of log realized forward volatility minus yhat. Reported as the finance benchmark whatever the result.
+3. **US scheduled events.** Three flags, added to the four price features in the locked log logistic model: a scheduled FOMC decision, a US CPI release, or a US employment report falls within trading days t+1 to t+10. Dates from the Federal Reserve and BLS websites, stored in `data/events.csv`. Unscheduled FOMC meetings are excluded, since they are not known in advance.
+
+**Decision rule (fixed in advance).** An item replaces the locked model only if, compared with it, it (1) beats it on both fold-mean and pooled overall PR-AUC, (2) wins at least 5 of 7 scorable folds, (3) does not lower the pooled onset PR-AUC, and (4) does not raise the expected cost at r = 4 (theory cutoff 1/(1+r) = 0.20, 2014-2023). Brier score is reported for all.
+
+**Cost ratio:** r = 4 chosen as the headline: with about 20% positives, "always alert" and "never alert" then cost the same (0.8 * 1 = 0.2 * 4), so any saving comes from timing alone.
+
+**Data added:** `data/events.csv` (582 rows): scheduled FOMC decision days from the Federal Reserve's meeting calendars (unscheduled meetings, conference calls and notation votes excluded; the cancelled March 2020 meeting kept, since it was scheduled), and CPI and employment-report release dates from the BLS release archives, 2009-2026. Checks: 8 FOMC, 12 CPI and 12 employment dates per year (11 in 2025, when one release was cancelled in the government shutdown), no weekend dates, 2025-2026 dates match FRED's release calendar. Caveat: in the 2013 and 2025 shutdowns some releases were moved at short notice; the actual dates are used. `arch` added to `requirements.txt`.
+
+**Results** (2014-2023; cost at r = 4 with the theory cutoff 0.20; persistence: fold mean 0.431, pooled 0.614, cost 36.4)
+
+| Model | Fold mean | Pooled | Onset pooled | Brier | Cost r=4 /100 days | Fold wins | Adopt? |
+|---|---|---|---|---|---|---|---|
+| Locked: LR log, price only | 0.438 | 0.632 | 0.370 | 0.116 | 34.8 | | |
+| 1. HAR regression to probability | 0.426 | 0.624 | 0.364 | 0.118 | 34.8 | 3/7 | No (fails 1-4) |
+| 2. GARCH(1,1) to probability | 0.410 | 0.610 | 0.305 | 0.121 | 35.3 | 2/7 | No (fails 1-4) |
+| 3. Locked + scheduled events | **0.469** | **0.651** | 0.374 | **0.113** | 35.4 | **6/7** | **No (passes 1-3, fails 4)** |
+
+**Findings**
+- **The locked model stays.** No item passes all four parts of the rule. This round is closed and the model is locked for good.
+- **Scheduled events** give the largest ranking gain of anything tested (+0.031 fold mean, +0.019 pooled, 6 of 7 years, better Brier), and the effect makes sense: forward volatility averages 0.119 when an FOMC decision is in the next 10 days vs 0.108 otherwise. But the expected cost at r = 4 is slightly higher (35.4 vs 34.8 per 100 days), so under the pre-declared rule it is **not adopted**. It is reported as the strongest secondary finding. Changing the rule after seeing this would be exactly the selection bias the rule exists to prevent. It also collapses in 2016 (0.151 to 0.052).
+- **HAR regression** ties the locked model (cost 34.8 vs 34.8) but ranks slightly worse. Using the continuous target does not add information here. The 20-day term dominates (coefficient about 0.20 vs 0.01 for 5-day and about 0 for 1-day), and the training R² is only about 0.3.
+- **GARCH(1,1)** is the weakest: persistence alpha + beta = 0.99 (volatility shocks die out very slowly), but it **over-predicts** volatility: the mean training residual is about -0.10 in logs (realized is about 10% below forecast), so its probabilities are too high (predicted 0.39 vs actual 0.25 in the 0.3-0.5 bin). The locked logistic model ties or beats the finance benchmark, which supports "recent volatility contains nearly all the signal".
+- **At the headline r = 4 the cost gain over persistence is small:** 34.8 vs 36.4 per 100 days (about 4%), smaller than at r = 3 (18%) or r = 5 (11%). The bootstrap interval in week 2 must show whether this is distinguishable from zero.
+
+**Be able to explain**
+1. What HAR is, and how a regression prediction plus a residual spread becomes a probability.
+2. What GARCH(1,1) says (omega, alpha, beta), what alpha + beta near 1 means, and why its probabilities are too high here.
+3. Why scheduled events are genuinely new information (known in advance), and why they were still not adopted.
+4. Why a pre-declared rule must be kept even when one part narrowly fails.
