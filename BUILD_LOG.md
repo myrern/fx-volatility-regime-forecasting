@@ -1,6 +1,6 @@
 # Build log: what we built, why, and what to be able to explain
 
-Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (logistic regression on the 10-day volatility regime). Each step lists what was built, why, the things to be able to explain, and its status. `CHANGELOG.md` tracks project-level changes and decisions; this file tracks understanding.
+Step-by-step record of the first modelling pipeline in `notebooks/02_feature_search.ipynb` (logistic regression on the 10-day volatility regime). Each step lists what was built, why, the things to be able to explain, and its status. `CHANGELOG.md` tracks project-level changes and decisions; this file tracks understanding.
 
 **Status legend:** Done = code run in the notebook and results match. Given = code provided, waiting for the notebook run. Planned = not started.
 
@@ -21,6 +21,18 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 | 11 | Add remaining feature groups one at a time (Brent, VIX/macro, PCA) | Done (closed after pre-declared final round): no group passes; OVX level is the only candidate variant |
 | 13 | Lock the model; cost-based alert threshold (cutoffs chosen on earlier years) | Done: theory cutoff beats persistence at every r; headline r = 4 |
 | 14 | Amendment round: HAR regression, GARCH(1,1), scheduled events | Done: none adopted; model locked for good |
+| 15 | Block-bootstrap interval for the cost saving | Done: positive at every r, not significant at r = 4 |
+| 16 | Robustness: 23 validation years (FRED series), more training history, 2008 | Done: tie holds over 23 years; more training history does not help |
+| 17 | Horizon sensitivity: H = 5, 10, 15, 21 | Done: ranking tie and lower cost at every horizon; H = 10 kept |
+| 18 | Confirmation test for scheduled events on 1999-2013 | Done: not confirmed (gain +0.006, cost equal); locked model stays |
+| 19 | Ablation (calibrated persistence) and label-cutoff sensitivity | Done: 1-feature logistic as cheap as locked model; conclusion holds at 75th and 85th percentile |
+| 20 | Final report phase, Part 1: tune locked logistic, random forest, SVM, gradient boosting; price-only vs price + OVX + events; headline r = 3 | Done: all four models; no arm adopted, the locked logistic stays |
+| 21 | Final report phase, Part 2: final model refit on other currency pairs (`04_pairs.ipynb`) | Done |
+| 22 | Stress test, 2014-2015 oil shock (`06_stress_test.ipynb`) | Done |
+| 23 | Equity indices S&P 500 and Nasdaq (section 4 of `04_pairs.ipynb`) | Done |
+| 24 | Single test-set read, locked logistic at r = 3 | Planned; nothing run on 2024 onward |
+| 25 | Report assets script (`scripts/make_report_assets.py`) | Done, rerun after final changes |
+| 26 | Implied-volatility benchmark for the indices (`07_vix_benchmark.ipynb`) | Done |
 
 ## Fixed settings so far
 
@@ -392,7 +404,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 ## Step 11a: Oil (Brent) feature group
 
 **What was built**
-- A new section at the end of `notebooks/02.ipynb` (marked with its own header cell) that adds four oil features to the four price features: Brent 5-day return, Brent 20-day return, Brent 20-day realized volatility, and the 30-day rolling correlation between Brent and USD/NOK returns.
+- A new section at the end of `notebooks/02_feature_search.ipynb` (marked with its own header cell) that adds four oil features to the four price features: Brent 5-day return, Brent 20-day return, Brent 20-day realized volatility, and the 30-day rolling correlation between Brent and USD/NOK returns.
 - A look-ahead (truncation) test for the oil features: max difference 0.0.
 - The same model (unweighted logistic regression with a scaler), the same label and the same purged folds as before, so the only change is the added columns.
 
@@ -428,7 +440,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 ## Step 11b: VIX and rates feature groups
 
 **What was built**
-- A second experiment section at the end of `notebooks/02.ipynb` with its own header cell. VIX group: VIX level and its 5-day change. Rates group: US 10Y-2Y yield spread (level) and Fed Funds rate (level).
+- A second experiment section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. VIX group: VIX level and its 5-day change. Rates group: US 10Y-2Y yield spread (level) and Fed Funds rate (level).
 - Truncation test for the new features: max difference 0.0. (It cannot detect a publication delay; for Fed Funds that is handled in `src/data.py` by shifting the monthly value to the first day of the next month.)
 - Five feature sets compared on the same model, label and folds: price only, + VIX, + rates, + VIX + rates, + oil + VIX + rates.
 
@@ -465,7 +477,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 ## Step 11c: Oil + VIX without rates, and rate changes
 
 **What was built**
-- A third experiment section at the end of `notebooks/02.ipynb` with its own header cell: oil + VIX without any rate feature, and rate changes instead of levels (20-day change in the 10Y-2Y spread, 63-day change in Fed Funds). Truncation test: max difference 0.0.
+- A third experiment section at the end of `notebooks/02_feature_search.ipynb` with its own header cell: oil + VIX without any rate feature, and rate changes instead of levels (20-day change in the 10Y-2Y spread, 63-day change in Fed Funds). Truncation test: max difference 0.0.
 
 **Results** (same model, label and folds)
 
@@ -496,7 +508,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 ## Step 11d: Range-based and longer-lag volatility features
 
 **What was built**
-- A fourth experiment section at the end of `notebooks/02.ipynb` with its own header cell. Range-based features use the daily high and low: Parkinson volatility (5-day and 20-day) and the 14-day average true range (ATR) as a share of price. Longer-lag features: 60-day volatility and the ratio 20-day / 60-day. Truncation test: max difference 0.0.
+- A fourth experiment section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. Range-based features use the daily high and low: Parkinson volatility (5-day and 20-day) and the 14-day average true range (ATR) as a share of price. Longer-lag features: 60-day volatility and the ratio 20-day / 60-day. Truncation test: max difference 0.0.
 - Same model, label and folds. A final cell scores the volatility measures themselves as persistence rules.
 
 **Results**
@@ -534,7 +546,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 ## Step 11e: Tree models (random forest and gradient boosting)
 
 **What was built**
-- A fifth experiment section at the end of `notebooks/02.ipynb` with its own header cell. `RandomForestClassifier` (300 trees, depth 5, minimum leaf 20) and `HistGradientBoostingClassifier` (depth 3, learning rate 0.05, 200 iterations, minimum leaf 50), both with fixed modest settings, not tuned on the validation years. No scaler. Compared with logistic regression on three feature sets: price only (4), price + oil + VIX (10) and all features (17).
+- A fifth experiment section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. `RandomForestClassifier` (300 trees, depth 5, minimum leaf 20) and `HistGradientBoostingClassifier` (depth 3, learning rate 0.05, 200 iterations, minimum leaf 50), both with fixed modest settings, not tuned on the validation years. No scaler. Compared with logistic regression on three feature sets: price only (4), price + oil + VIX (10) and all features (17).
 
 **Results**
 
@@ -572,7 +584,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 ## Step 11f: Targeted lags, five models
 
 **What was built**
-- A sixth experiment section at the end of `notebooks/02.ipynb` with its own header cell. Targeted lag features instead of lagging everything: volatility path (5-day change in `vol_20d`, `vol_5d` lagged 5 and 10 days), VIX history (level, 5/10/20-day changes, level relative to its 60-day average) and oil history (Brent 5-day return today and lagged 5 and 10 days, Brent 20-day volatility). Truncation test: max difference 0.0.
+- A sixth experiment section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. Targeted lag features instead of lagging everything: volatility path (5-day change in `vol_20d`, `vol_5d` lagged 5 and 10 days), VIX history (level, 5/10/20-day changes, level relative to its 60-day average) and oil history (Brent 5-day return today and lagged 5 and 10 days, Brent 20-day volatility). Truncation test: max difference 0.0.
 - Five models with settings fixed in advance: logistic (L2), lasso logistic (L1, C = 0.1), random forest, gradient boosting, and the average of logistic and random forest probabilities. 5 feature sets x 5 models = 25 combinations, all on the same walk-forward folds.
 
 **Results** (walk-forward mean PR-AUC, 7 folds; persistence = 0.431)
@@ -610,7 +622,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 **Decision (made before running):** overall walk-forward PR-AUC stays the headline metric. Onset PR-AUC is a pre-declared secondary analysis.
 
 **What was built**
-- A new evaluation section at the end of `notebooks/02.ipynb` with its own header cell. Out-of-fold predictions for persistence and 8 candidate models chosen from earlier experiments before seeing onset results.
+- A new evaluation section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. Out-of-fold predictions for persistence and 8 candidate models chosen from earlier experiments before seeing onset results.
 - **Onset candidate:** a validation day where `vol_20d` is below the persistence threshold (80th percentile of `vol_20d` in that fold's training data), so persistence says calm. **Onset positive:** such a day whose next 10 days are high-volatility. Models are trained as before; only the scoring is restricted.
 
 **Data**
@@ -650,7 +662,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 ## Step 12b: HAR structure and log-transformed volatility
 
 **What was built**
-- A new section at the end of `notebooks/02.ipynb` with its own header cell. HAR daily term `vol_1d` = sqrt(252) x |r_t| (floored at 0.01% per day because 4 days have a zero return), alongside the weekly (`vol_5d`), monthly (`vol_20d`) and an optional quarterly (`vol_60d`) term.
+- A new section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. HAR daily term `vol_1d` = sqrt(252) x |r_t| (floored at 0.01% per day because 4 days have a zero return), alongside the weekly (`vol_5d`), monthly (`vol_20d`) and an optional quarterly (`vol_60d`) term.
 - Log transform of the volatility columns inside the pipeline with `ColumnTransformer` + `FunctionTransformer(np.log)`. No fitted parameters, so no leakage. The volatility ratio is dropped in the log sets because log(vol_5d) - log(vol_20d) makes it an exact linear combination.
 - Logistic (L2) and lasso (L1, C = 0.1) on raw and log inputs, and the random forest with and without HAR terms. Scored on overall PR-AUC (headline) and onset PR-AUC (secondary).
 
@@ -688,7 +700,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 ## Step 12c: Jump and tail measures
 
 **What was built**
-- A new section at the end of `notebooks/02.ipynb` with its own header cell. Jumps: largest absolute daily return over 5 and 20 days. Tails: realized kurtosis over 20 days, 20 x sum(r^4) / (sum(r^2))^2. Asymmetry: upside semivolatility over 20 days (days when USD/NOK rose, i.e. NOK weakened) and the upside share of the 20-day variance. Truncation test: max difference 0.0.
+- A new section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. Jumps: largest absolute daily return over 5 and 20 days. Tails: realized kurtosis over 20 days, 20 x sum(r^4) / (sum(r^2))^2. Asymmetry: upside semivolatility over 20 days (days when USD/NOK rose, i.e. NOK weakened) and the upside share of the 20-day variance. Truncation test: max difference 0.0.
 - Logistic regression on raw and log inputs (log of the volatility-type columns, inside the pipeline), random forest, and lasso on the full set. Scored on overall PR-AUC (headline) and onset PR-AUC (secondary).
 
 **Correlations:** `max_abs_20d` and `semi_up_20d` correlate about 0.91 with `vol_20d`, so they mostly repeat it. Kurtosis (0.04) and the upside share (0.07) are nearly uncorrelated with future volatility.
@@ -726,7 +738,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 ## Step 12d: Cross-FX volatility spillover
 
 **What was built**
-- A new section at the end of `notebooks/02.ipynb` with its own header cell. 5- and 20-day realized volatility of USD/SEK and EUR/USD, and the 5- and 20-day NOK minus SEK volatility spread. Truncation test: max difference 0.0.
+- A new section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. 5- and 20-day realized volatility of USD/SEK and EUR/USD, and the 5- and 20-day NOK minus SEK volatility spread. Truncation test: max difference 0.0.
 - Data check first: no suspicious single-day jumps in USD/SEK or EUR/USD (moves above 3% match known events), and daily returns line up with USD/NOK at lag 0 (correlation 0.77 and 0.70, about 0 at lag -1 and +1), so there is no timing look-ahead.
 - Logistic regression raw and log, random forest, and lasso on the full set. Overall PR-AUC (headline) and onset PR-AUC (secondary).
 
@@ -760,7 +772,7 @@ Step-by-step record of the first modelling pipeline in `notebooks/02.ipynb` (log
 
 **What was built**
 - `src/data.py`: added FRED `OVXCLS` (CBOE crude oil volatility index) as column `ovx`, forward-filled over holidays like VIX. Only OVX was downloaded; `merged.parquet` was rebuilt from the existing raw files and checked to be identical except for the new column (4,345 rows). OVX is based on WTI options, not Brent, and peaks at 325 in April 2020.
-- A new section at the end of `notebooks/02.ipynb` with its own header cell. Features: OVX level, 5- and 20-day changes, level relative to its 60-day average. Compared against the earlier Brent group on the same folds. Truncation test: max difference 0.0.
+- A new section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. Features: OVX level, 5- and 20-day changes, level relative to its 60-day average. Compared against the earlier Brent group on the same folds. Truncation test: max difference 0.0.
 
 **Results** (persistence: overall 0.431, onset mean 0.481, onset pooled 0.378)
 
@@ -805,7 +817,7 @@ Onset PR-AUC by year, LR log:
 ## Step 10: k-NN, naive Bayes, SVM and polynomial logistic regression
 
 **What was built**
-- A new section at the end of `notebooks/02.ipynb` with its own header cell. All models use the same four price features, with `vol_5d` and `vol_20d` log-transformed inside the pipeline, then scaled (naive Bayes also run on raw inputs). Same purged yearly folds and label.
+- A new section at the end of `notebooks/02_feature_search.ipynb` with its own header cell. All models use the same four price features, with `vol_5d` and `vol_20d` log-transformed inside the pipeline, then scaled (naive Bayes also run on raw inputs). Same purged yearly folds and label.
 - k-NN with k = 5, 15, 50, 150, 300; Gaussian naive Bayes; SVM with RBF kernel and C = 0.1, 1, 10 (ranked by its decision score, since it gives no probability); logistic regression on polynomial features of degree 1, 2, 3. Validation curves for k, C and degree, a paired per-fold comparison, and a calibration table for naive Bayes.
 
 **Results** (persistence: overall 0.431, onset pooled 0.378)
@@ -969,3 +981,606 @@ Even if adopted, it is reported as a variant, not the headline model. After this
 2. What GARCH(1,1) says (omega, alpha, beta), what alpha + beta near 1 means, and why its probabilities are too high here.
 3. Why scheduled events are genuinely new information (known in advance), and why they were still not adopted.
 4. Why a pre-declared rule must be kept even when one part narrowly fails.
+
+---
+
+## Step 15: bootstrap confidence interval for the cost result (method written before running)
+
+- Daily cost difference d_t = cost(persistence, tuned cutoff) - cost(locked model, theory cutoff 0.20) at r = 4, over all 2014-2023 out-of-fold days. Positive = the model is cheaper. Cutoffs exactly as in step 13 (persistence: chosen on earlier years; model: 1/(1+r)).
+- Moving block bootstrap of d_t, 10,000 resamples, seed 42. Block lengths 10 (the label overlap), 20, 60 (volatility regimes last months) and 250 days (about one year). 95% percentile interval of the mean saving per 100 days, and the share of resamples with no saving.
+- Headline: r = 4, block 60. Other r values are shown for context only.
+- Limitation: the cutoffs are held fixed, so the uncertainty from choosing the persistence cutoff is not included.
+
+**Results** (2,589 validation days; the two strategies differ on only 123 days: model cheaper on 56, dearer on 67)
+
+| Block (days) | Saving /100 days | 95% interval | Share with no saving |
+|---|---|---|---|
+| 1 (naive, contrast only) | 1.66 | -0.23 to 3.67 | 0.05 |
+| 10 | 1.66 | -1.39 to 5.21 | 0.16 |
+| 20 | 1.66 | -1.54 to 5.52 | 0.18 |
+| **60 (headline)** | **1.66** | **-1.89 to 6.37** | **0.24** |
+| 250 | 1.66 | -2.05 to 6.88 | 0.25 |
+
+Context, block 60:
+
+| r | Persistence | Model | Saving | 95% interval | Share with no saving |
+|---|---|---|---|---|---|
+| 1 | 20.3 | 17.3 | 3.0 | 0.2 to 7.5 | 0.02 |
+| 2 | 28.4 | 25.3 | 3.1 | -1.2 to 10.0 | 0.11 |
+| 3 | 38.5 | 31.4 | 7.1 | -0.3 to 17.6 | 0.03 |
+| 4 | 36.4 | 34.8 | 1.7 | -1.9 to 6.4 | 0.24 |
+| 5 | 41.4 | 36.9 | 4.5 | -0.9 to 11.7 | 0.06 |
+| 10 | 65.9 | 53.2 | 12.8 | -1.4 to 31.2 | 0.04 |
+
+Saving at r = 4 by year (cost units): 2014 +30, 2015 +24, 2016 +6, 2017 0, 2018 -1, 2019 -3, 2020 +10, 2021 -17, 2022 -10, 2023 +4.
+
+**Findings**
+- **At the headline r = 4 the saving is not statistically distinguishable from zero:** 1.7 per 100 days, 95% interval -1.9 to 6.4 (block 60); about a quarter of resamples show no saving. The pre-declared headline is reported as it is.
+- The point estimate is positive at every r, and at r = 1, 3, 5 and 10 only 2-6% of resamples show no saving, but only r = 1 has an interval that excludes zero. So the honest summary is: **consistently cheaper, but not significantly so at our sample size**.
+- The interval widens as the blocks grow (block 1: -0.2 to 3.7; block 60: -1.9 to 6.4). Treating days as independent would have overstated the evidence, which is why blocks are needed.
+- r = 4 is the weakest point partly because persistence happened to do well there: its tuned cost at r = 4 (36.4) is lower than at r = 3 (38.5), which should not happen in expectation and reflects how noisy its cutoff tuning is.
+- The saving comes from the 2014-2015 oil shock (+54) and 2020 (+10), and is partly given back in 2021-2022 (-27). Only about 5% of days (123) are decided differently by the two strategies.
+
+**Be able to explain**
+1. Why a block bootstrap and not a plain bootstrap (overlapping targets, volatility clustering).
+2. How to read the interval and the share with no saving.
+3. Why "consistent across r, but not significant at r = 4" is the honest conclusion, and why r was not switched after seeing this.
+4. Why only 123 days decide the comparison, and what that means for statistical power.
+
+---
+
+## Note: why PCA is not used in the model
+
+PCA was in the original plan as a G10 currency factor (PC1 = broad USD strength, PC2 = regional/Nordic factor, fit on training returns of EUR, GBP, JPY, SEK). It was not run, for four reasons:
+
+1. **The feature search is closed.** Steps 12f and 14 were pre-declared final rounds. Adding a PCA factor now would be one more test on the same seven folds, with the multiple-testing problem that the closing rule exists to prevent.
+2. **The closest test already failed.** Step 12d added SEK and EUR volatility and the NOK-SEK spread directly. They lowered the score (0.405-0.424 vs 0.438) and collapsed on 2014 onsets. A PCA factor built from the same currencies would carry similar information.
+3. **There is nothing to reduce.** PCA helps when there are many correlated inputs relative to the number of observations. The locked model has four features and about 2,000+ training rows per fold. Regularisation (C was tuned) already handles the remaining correlation between `vol_5d` and `vol_20d`.
+4. **PCA ignores the target.** It keeps the directions with the most variance in the inputs, not the ones that best predict the label, so the first components are not guaranteed to be the useful ones. Lasso, by contrast, uses the target: it was used to check which features survive (mostly only the volatility terms), which answers the selection question directly.
+
+**PCA vs lasso, in one line each:** PCA is unsupervised: it builds new combined features from the inputs alone. Lasso is supervised: it shrinks the coefficients of the original features and sets the weak ones to zero, using the target.
+
+**Where PCA could still be used, without touching the model:** as a descriptive check on the training block (2010-2018), to show how one-dimensional the volatility information is. For example, PCA on the standardised volatility measures (5d, 20d, 60d, Parkinson, ATR) and how much variance PC1 explains. This would support the conclusion that "recent volatility is essentially one signal", and would not be a new model test.
+
+---
+
+## Step 16 (exploratory, not pre-declared): longer history and a trailing threshold
+
+Run as a quick check at the author's request, outside the notebook (scratch script). Counted as further tries on the same folds; nothing adopted. Data: FRED `DEXNOUS` (Federal Reserve noon New York USD/NOK rate, daily from 1971), used alone so all variants share one source. Locked model (log logistic, 4 price features). Validation 2014-2023, same purged yearly folds.
+
+**Data note:** DEXNOUS daily returns correlate 0.21 with Yahoo `NOK=X` returns on the same date but 0.77 with Yahoo's return dated one day later, so Yahoo's timestamps appear to lag by about a day. This makes our Yahoo-based features slightly stale, not leaky. On DEXNOUS both persistence and the model score lower than on Yahoo (fold mean 0.378 / 0.405 vs 0.431 / 0.438).
+
+**A. More history before 2010 (same label for all rows: cutoff from 2010+ training data)**
+
+| Training from | Model fold mean | Persistence | Model pooled | Persistence pooled | Years better | Brier |
+|---|---|---|---|---|---|---|
+| 2010 | 0.405 | 0.378 | 0.524 | 0.511 | 4/7 | 0.134 |
+| 2000 | 0.382 | 0.378 | 0.527 | 0.511 | 5/7 | 0.134 |
+| 1993 | 0.381 | 0.378 | 0.529 | 0.511 | 5/7 | 0.135 |
+| 1971 | 0.383 | 0.378 | 0.519 | 0.511 | 4/7 | 0.137 |
+
+More history does not help: the fold mean falls, the pooled score moves by less than 0.01, Brier is unchanged or worse. (A first version that let the cutoff change with the training start was discarded: it changes the label, so scores are not comparable.)
+
+**A2. More validation years (training from 1993, validating 1998-2023, cutoff from each fold's training data):** 23 scored years. Model 0.404 vs persistence 0.399 fold mean; pooled 0.569 vs 0.578; model better in 14 of 23 years. Includes 2008 (0.844 vs 0.855) and 2009 (0.914 vs 0.912). The tie between the model and persistence holds over 23 years, not just 7.
+
+**B. Trailing threshold (label: forward vol >= 80th percentile of forward vol over the 1000 days ending at t-10; features divided by that threshold; persistence = 20d vol / threshold).** Truncation check passed. Positive share 2014-2023: 0.267.
+
+| Training from | Model fold mean | Persistence | Model pooled | Persistence pooled | Years better |
+|---|---|---|---|---|---|
+| 2010 | 0.483 | 0.450 | 0.594 | 0.632 | 6/7 |
+| 1993 | 0.463 | 0.450 | 0.640 | 0.632 | 6/7 |
+
+This is a different question ("high compared with the last four years" instead of "high in absolute terms"), so its scores cannot be compared with the main results. Within it, the model beats persistence on the fold mean in 6 of 7 years, but the pooled score disagrees for the 2010 start. Not adopted: changing the target after seeing results would reopen the whole design.
+
+**Step 16 update (added to the notebook):** the 23-year validation, the training-history comparison and a 2008 close-up are now a notebook section ("Robustness: 23 validation years with a longer USD/NOK history"); `src/data.py` downloads `DEXNOUS` as its own raw file (`data/raw/dexnous.parquet`). The trailing-threshold test stays in BUILD_LOG only.
+
+**2008-2009 in detail:** PR-AUC 0.844 (2008) and 0.914 (2009) look excellent but the base rate was very high: the 2008 fold's cutoff came from calm 1993-2007 data (0.1199), so 69% of 2008 days and 83% of 2009 days were labelled high-volatility (no-skill 0.687 and 0.829). Lift over no-skill: +0.157 and +0.084, the same as persistence (0.855, 0.912). The probability dipped below the r = 4 cutoff (0.20) on 18 days (15 Jul - 7 Aug 2008), when 56% of those days were already labelled high; from 8 Aug 2008 to June 2009 it was above 0.20 every day (0.42 on 15 Sep, the Lehman day; monthly average 0.79 in October and November). Conclusion: the model tracked the crisis and was on alert before Lehman, but it reacted to rising volatility rather than anticipating it.
+
+**Be able to explain**
+1. Why a high PR-AUC in a crisis year can mostly be the base rate, and why lift over no-skill is the fairer number.
+2. Why more training history did not help (drift) but more validation years did (evidence).
+3. Why the model reacts to a crisis instead of predicting it (its inputs are recent volatility).
+
+---
+
+## Step 17: horizon sensitivity (plan written before running)
+
+- **Question:** does the main conclusion (the locked model ties or slightly beats persistence, and is cheaper at r = 4) hold for other forecast horizons?
+- **Horizons:** H = 5, 10, 15, 21 trading days (21 = about one month). H = 10 is the reference and must reproduce the step 13 numbers.
+- **What changes with H:** the target (forward volatility over H days), the 80th-percentile label in each fold, and the purge gap (= H).
+- **What stays fixed:** the four features, the locked log logistic model, yearly folds 2014-2023 (2012-2013 only as history for the persistence cutoff), persistence = 20-day volatility, r = 4 with the theory cutoff 0.20 for the model and a cutoff tuned on earlier years for persistence.
+- **Reported for each H:** positive share, no-skill, PR-AUC fold mean and pooled for model and persistence, years where the model is better, Brier, cost per 100 days at r = 4 for both.
+- **Rule:** H = 10 stays the headline whatever the result. This is a robustness check, not a selection of the best horizon. Longer horizons have smoother targets, so higher scores there would not mean a better model.
+
+**Results** (validation 2014-2023; a year is scored if it has at least 10 high-vol days)
+
+| H | Positive share | No-skill (mean) | Model mean | Persistence mean | Model pooled | Persistence pooled | Years model better | Brier | Cost model r=4 | Cost persistence r=4 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 0.206 | 0.254 | 0.336 | 0.320 | 0.509 | 0.492 | 7/8 | 0.134 | 44.6 | 47.2 |
+| 10 | 0.210 | 0.300 | 0.438 | 0.431 | 0.632 | 0.614 | 4/7 | 0.116 | 34.8 | 36.4 |
+| 15 | 0.192 | 0.318 | 0.422 | 0.428 | 0.628 | 0.611 | 1/6 | 0.107 | 33.3 | 40.7 |
+| 21 | 0.197 | 0.326 | 0.415 | 0.422 | 0.639 | 0.614 | 1/6 | 0.108 | 33.0 | 41.0 |
+
+H = 10 reproduces the locked results exactly (checked in the notebook with asserts).
+
+**Findings**
+- The main conclusion holds at every horizon: on ranking the model and persistence are within about 0.016 of each other, and the model is cheaper at r = 4 at every horizon (saving 2.6, 1.7, 7.4 and 8.0 per 100 days for H = 5, 10, 15, 21). The cost saving was only bootstrapped for H = 10.
+- At H = 5 the model is ahead of persistence in 7 of 8 years (mean 0.336 vs 0.320). At H = 15 and 21 persistence is slightly ahead per year (1 of 6 years for the model) but the model is ahead pooled. A plausible reading: the 5-day volatility and the ratio help most for short horizons, while 20-day volatility (persistence) already summarises the slower signal for longer ones.
+- Longer horizons are not simply easier: the mean PR-AUC is highest at H = 10, and the lift over no-skill is largest at H = 10 (+0.138, against +0.082, +0.105, +0.089). Brier falls with H (smoother target). 2021 drops out of the scored years at H = 15 and 21 (fewer than 10 high-vol days).
+- Per the plan, H = 10 stays the headline; nothing is selected from this table.
+
+---
+
+## Step 18: independent confirmation test for scheduled events (rule written before running)
+
+**Why:** scheduled US events (step 14) improved ranking in 6 of 7 years but failed the pre-declared cost criterion at r = 4. Changing r after seeing that would be selection bias. Instead, test the same feature on years that were never used to judge it.
+
+**Setup (fixed now, before any run):**
+- Data: FRED `DEXNOUS` (as in step 16), so the years 1999-2013 are available and independent of the 2014-2023 years where events were judged.
+- Event dates: scheduled FOMC decisions (Federal Reserve historical calendars) and CPI and employment-report release dates (BLS archives), extended back to February 1994, which is where the BLS archives start. Same three flags as step 14: event within the next 10 business days.
+- Models: the locked model (log logistic, 4 price features) vs the same plus the three event flags. Same 10-day purge, label cutoff recomputed in each fold, training from 1 March 1994 (first date with all three calendars), validation every year 1999-2013 (scored if at least 10 high-vol days).
+
+**Decision rule (fixed now):** scheduled events count as **confirmed** only if, on 1999-2013, all hold:
+1. fold-mean and pooled PR-AUC both higher than the locked model;
+2. better in more than half of the scored years;
+3. expected cost at r = 4 (theory cutoff 0.20) not higher.
+
+Costs at r = 3 and r = 5 are reported alongside but are not part of the rule.
+
+**What follows:** if confirmed, the author may choose to make the events model the headline before the test set is opened (it would then be the model evaluated on the test set). If not confirmed, the locked model stays and events remain a secondary finding. The test set (2024 onward) is not touched in either case.
+
+**Data added:** `data/events.csv` extended back to February 1994 (FOMC: Federal Reserve historical calendars; CPI and employment report: BLS release archives, which start in February 1994). Rows from 2009 onward are unchanged (checked). 8 FOMC and 12 CPI and 12 employment dates per year (1994 starts in February; 2003 has 9 FOMC entries because the Fed's page lists both 15 and 16 September; February 1996 has two CPI releases because of the 1995-96 government shutdown). All earlier notebook outputs are unchanged after the extension.
+
+**Context, 2014-2023 (step 14 data, theory cutoff 1/(1+r)):** events are cheaper than the locked model at r = 1, 2, 3 (by 1.0, 0.6, 1.3 per 100 days) and dearer at r = 4, 5, 10 (by 0.6, 2.8, 3.9). At low cutoffs they miss more high-volatility days (r = 5: 94 vs 77; r = 10: 48 vs 31).
+
+**Results, 1999-2013 (15 scored years, FRED series)**
+
+| | Fold mean | Pooled | Brier | Cost r=3 | Cost r=4 | Cost r=5 |
+|---|---|---|---|---|---|---|
+| Locked model | 0.403 | 0.604 | 0.186 | 52.73 | **58.78** | 62.59 |
+| + scheduled events | 0.409 | 0.606 | 0.185 | 52.15 | 58.83 | 62.43 |
+
+Rule: (1) both PR-AUC measures higher: yes; (2) better in more than half of the years: yes (9 of 15); (3) cost at r = 4 not higher: **no** (58.83 vs 58.78). **Not confirmed.** The locked model stays.
+
+**Findings**
+- On independent years the gain from scheduled events shrinks from +0.031 (2014-2023, where it was found) to +0.006 fold mean and +0.002 pooled. That is the winner's curse in action: part of the original gain was luck from being the best of many tries.
+- The cost difference is essentially zero at every r here (r = 3: -0.58, r = 4: +0.05, r = 5: -0.16 per 100 days). The events flags do not make alert decisions meaningfully cheaper or dearer.
+- The volatility effect around events is smaller in 1994-2013 (FOMC in the window: 0.110 vs 0.106 average forward vol) than in 2010-2023 (0.119 vs 0.108).
+- Conclusion: scheduled events carry a small, real-looking ranking signal, but too small to matter. They stay a secondary finding.
+
+---
+
+## Step 19: ablation and sensitivity round (plan written before running)
+
+External feedback pointed out two weak spots in the claims. This round tests them. It is a **baseline ablation and a sensitivity check, not a new candidate**: the locked model does not change and the feature search stays closed.
+
+**A. Calibrated persistence (ablation).** The report says the model's value is calibration, not ranking. But persistence was compared using a tuned cutoff and the model using the theory cutoff 1/(1+r), so the two explanations are mixed. Here: logistic regression on log(20-day volatility) **only**, same folds, same label, same theory cutoff.
+- Reported: PR-AUC (mean and pooled), Brier, cost per 100 days at r = 1, 2, 3, 4, 5, 10 for the one-feature model, the locked model and tuned persistence; block-bootstrap (60-day blocks, 10,000 resamples, seed 42) interval of the cost difference between the locked model and the one-feature model at each r.
+- Interpretation fixed in advance: if the locked model's saving over the one-feature model at r = 4 has a bootstrap interval that includes zero, the report says the extra three features add nothing measurable and the value comes from calibrating recent volatility. If the interval excludes zero in the locked model's favour, the extra features earn their place. No model is changed either way.
+
+**B. Label-cutoff sensitivity.** Locked model vs persistence only, H = 10, label cutoff at the 75th and the 85th percentile of training forward volatility instead of the 80th (everything else unchanged; the 80th percentile row must reproduce the locked results). Reported at r = 4, with r = 3 and r = 5: positive share, no-skill, PR-AUC mean and pooled, years where the model is better, Brier, cost of model (theory cutoff) and persistence (tuned cutoff). Question: does "ties on ranking, cheaper on cost" still hold? The 80th percentile stays the headline.
+
+H = 20 is not run separately: H = 21 was run in step 17.
+
+**Results A: calibrated persistence (2014-2023, 2012-2013 as history; theory cutoff 1/(1+r))**
+
+| | PR-AUC mean | PR-AUC pooled | Brier |
+|---|---|---|---|
+| Persistence (20d vol) | 0.431 | 0.614 | |
+| One-feature logistic (log 20d vol) | 0.431 | 0.626 | 0.116 |
+| Locked model (4 features) | 0.438 | 0.632 | 0.116 |
+
+Cost per 100 days:
+
+| | r=1 | r=2 | r=3 | r=4 | r=5 | r=10 |
+|---|---|---|---|---|---|---|
+| Persistence (tuned cutoff) | 20.3 | 28.4 | 38.5 | 36.4 | 41.4 | 65.9 |
+| One-feature logistic (theory cutoff) | 17.8 | 25.3 | 30.5 | 34.3 | 36.3 | 52.7 |
+| Locked model (theory cutoff) | 17.3 | 25.3 | 31.4 | 34.8 | 36.9 | 53.2 |
+
+Saving of the locked model over the one-feature model (60-day block bootstrap): r=1 +0.50 (-0.39 to 1.47), r=2 0.00, r=3 -0.85 (-2.09 to 0.19), r=4 **-0.50 (-2.32 to 1.16)**, r=5 -0.54, r=10 -0.42; **no interval excludes zero**. By the rule fixed in advance: the three extra features add nothing measurable.
+One-feature model vs tuned persistence: saving +2.47, +3.05, +7.96, **+2.16 (-1.85 to 7.61)** at r=4, +5.06, +13.17 per 100 days at r=1,2,3,4,5,10; only r=3 has an interval above zero.
+
+**Findings A**
+- Calibration is the value, as suspected. A logistic regression on log 20-day volatility alone has the same Brier score (0.116), almost the same calibration table, and is as cheap as the locked model at every r (slightly cheaper from r=3 upward, within noise). The cost saving over persistence comes from converting 20-day volatility into a calibrated probability and using the theory cutoff, not from the other three features.
+- This sharpens the earlier claim: the locked model's extra features (5-day volatility, the ratio, the 5-day return) earn their place only through a +0.007 gain in mean PR-AUC, which is noise-level. The locked model stays (the lock was made before this ablation and the difference is not significant either way), but the honest description is "a calibrated 20-day-volatility model".
+
+**Results B: label cutoff sensitivity (H = 10; model with theory cutoff, persistence with tuned cutoff)**
+
+| | 75th | **80th (locked)** | 85th |
+|---|---|---|---|
+| Positive share | 0.252 | 0.210 | 0.155 |
+| No-skill (mean) | 0.356 | 0.300 | 0.221 |
+| PR-AUC mean: model / persistence | 0.492 / 0.484 | 0.438 / 0.431 | 0.343 / 0.332 |
+| PR-AUC pooled: model / persistence | 0.702 / 0.674 | 0.632 / 0.614 | 0.543 / 0.524 |
+| Years model better | 6/7 | 4/7 | 6/7 |
+| Brier | 0.125 | 0.116 | 0.097 |
+| Cost r=3: model / persistence | 31.9 / 35.1 | 31.4 / 38.5 | 28.5 / 31.6 |
+| Cost r=4: model / persistence | 36.7 / 40.5 | 34.8 / 36.4 | 31.8 / 38.1 |
+| Cost r=5: model / persistence | 42.4 / 45.9 | 36.8 / 41.4 | 34.5 / 42.1 |
+
+The 80th percentile row reproduces the locked results exactly (asserts in the notebook).
+
+**Findings B:** the conclusion holds at both other cutoffs: the model is slightly ahead of persistence on ranking (+0.008 and +0.010 mean, +0.028 and +0.019 pooled) and cheaper at r = 3, 4 and 5. The cost saving at r = 4 is larger at the 75th and 85th percentile (3.8 and 6.3) than at the 80th (1.7), so r = 4 on the 80th percentile is, if anything, the least favourable of the three for the model; the headline was not chosen for its result. Not bootstrapped.
+
+---
+
+## Step 20: final report phase, Part 1: tuned models and feature sets (plan written before running)
+
+**Why:** after discussing the findings with the course professor, the final report focuses on a few well-chosen models, tuned properly, instead of the long feature search. This step is written into `notebooks/03_models.ipynb` (AI-written, disclosed in the report). The test set (2024 onward) stays unopened.
+
+**Decision made before running: headline cost ratio r = 3** (theory cutoff 1/(1+3) = 0.25). This replaces r = 4 as the headline. Honest record of why: r = 3 was chosen after seeing 2014-2023 results, in which scheduled events were cheaper at r <= 3 and dearer at r >= 4 (step 18 context); it was agreed with the professor, and the test set was not used. r = 4 and r = 1, 2, 5, 10 stay as sensitivity tables. The report must say that r = 3 was fixed after seeing validation results. Step 18 check at r = 3 on 1999-2013: events cost 52.15 vs 52.73 for the locked model (-0.58 per 100 days), so the cheaper-at-r=3 pattern appeared again but is tiny.
+
+**Models (4 families):**
+1. Logistic regression, L2 (the locked model; tune C only).
+2. Random forest.
+3. SVM with RBF kernel, probabilities from Platt calibration (needed for the cost rule).
+4. Gradient boosting (`HistGradientBoostingClassifier`).
+
+**Feature sets (each model run on both, so model effect and feature effect can be separated):**
+- **Price-only:** the locked four features (log 5d vol, log 20d vol, vol ratio, 5d return).
+- **Price + OVX + events:** the four price features + OVX level features from step 12e (log OVX level, OVX relative to its 60-day average) + the three scheduled-event flags from step 14 (FOMC, CPI, payrolls within the next 10 business days).
+
+That is 4 models x 2 feature sets = 8 arms. Both extras previously failed confirmation (events: step 18; OVX: step 12e), so the report must state that they are revisited, and that the number of configurations tried is part of the evidence.
+
+**Tuning rules (fixed now):**
+- Only the purged walk-forward folds are used (same years, same 10-day purge, label cutoff recomputed per fold, folds scored only with >= 10 positives). Test set untouched.
+- Small grids, listed in the notebook before running. Number of configurations per arm is reported.
+- The one-standard-error rule (Lecture 7) picks the simplest configuration within one standard error of the best fold-mean PR-AUC. Complexity order within each family is fixed in the notebook before running.
+- Hyperparameters are chosen on fold-mean PR-AUC; cost and Brier are reported but are not tuning targets.
+- To limit selection bias from tuning and scoring on the same folds, the final adoption comparison is made on the tuned arm vs the locked model using the block bootstrap (60-day blocks, 10,000 resamples, seed 42) of the cost difference at r = 3.
+
+**Reported for every arm:** PR-AUC fold mean and pooled, onset PR-AUC, years better than persistence, Brier, cost per 100 days at r = 3 (headline), 1, 2, 4, 5, 10 with the theory cutoff, calibration table, tuned hyperparameters, and training vs validation gap.
+
+**Adoption rule (fixed now):** the locked logistic stays the final model unless another arm (1) has higher fold-mean and pooled PR-AUC, (2) has cost at r = 3 lower, with a block-bootstrap interval of the saving that excludes zero, and (3) is better than the locked model in more than half of the scored years. If none passes, the final model stays the locked logistic and the result "tuning did not beat the simple model" is reported as the finding.
+
+**What follows:** Part 2 (step 21) uses only the final model. If the final model includes OVX, Part 2 uses its price-and-events part only, because OVX is oil-specific; this will be written down before step 21 runs.
+
+## Step 21: final report phase, Part 2: other currency pairs (plan written before running)
+
+**Question:** the features are only volatility features, so the method should work on other pairs. **Design (headline A):** refit the final model per pair with the same recipe: own 80th-percentile label cutoff from 2010-2018 training data, own purged walk-forward folds 2014-2023, own persistence baseline and cost at r = 3 (and r = 4). Pairs from Yahoo Finance: EURUSD=X, GBPUSD=X, JPY=X (USD/JPY), AUDUSD=X, CAD=X (USD/CAD), CHF=X (USD/CHF) and SEK=X (USD/SEK). Written into `notebooks/04_pairs.ipynb`. Only the final model from step 20 is tested; no tuning per pair. Test set (2024 onward) stays unopened for every pair. The frozen-transfer design (train on USD/NOK, apply unchanged) may be added as a secondary check.
+
+### Step 20a: Model 1, logistic regression (`notebooks/03_models.ipynb`)
+
+**Built:** shared code moved into `src/` (`features.py`, `models.py`, `validation.py`, `evaluation.py`) so the notebook stays readable. The locked model and persistence reproduce the `02_feature_search.ipynb` results exactly (asserts in the notebook). Grid: C in {0.01, 0.03, 0.1, 0.3, 1, 3, 10}, one-SE rule, both feature sets, headline r = 3.
+
+| Fold-mean PR-AUC by C | 0.01 | 0.1 | 1 | 10 |
+|---|---|---|---|---|
+| price only | 0.436 | 0.439 | 0.438 | 0.437 |
+| price + OVX + events | 0.481 | 0.491 | 0.495 | 0.497 |
+
+One-SE rule picks C = 0.01 for both (the SE of about 0.106 is as large as the spread, so the rule always chooses the simplest setting; applied as declared).
+
+| | PR-AUC mean | pooled | Brier | Cost r=3 | r=4 | r=5 |
+|---|---|---|---|---|---|---|
+| Persistence (tuned cutoff) | 0.431 | | | 38.5 | 36.4 | 41.4 |
+| Locked (price only, C=1) | 0.438 | 0.632 | 0.116 | 31.4 | 34.8 | 36.8 |
+| Logistic, price only, C=0.01 | 0.436 | 0.634 | 0.121 | 31.2 | 34.4 | 39.6 |
+| Logistic, price + OVX + events, C=0.01 | 0.481 | 0.654 | 0.114 | 29.8 | 37.0 | 41.7 |
+
+**Adoption rule against the locked model (r = 3):** tuned price-only fails all three. Price + OVX + events passes criteria 1 (mean and pooled PR-AUC higher) and 3 (better in 6 of 7 years) but fails criterion 2: saving 1.58 per 100 days, 60-day block-bootstrap interval -4.09 to 7.49. **Locked logistic stays.** The extended arm is dearer than the locked model at r = 4 and r = 5.
+
+**Where the extended arm gains:** +0.097 (2014), +0.100 (2021), +0.154 (2023); about even in 2015, 2020, 2022; -0.105 in 2016 (0.046 against 0.038 no-skill).
+
+**Be able to explain:** why C does not matter on four smooth features (the model is already simple, so a weaker penalty changes little); why the one-SE rule is uninformative when between-year variation dominates; why a higher PR-AUC does not automatically mean a lower cost (cost depends on the probabilities near the cutoff, which differ with r); why the extended arm is not adopted (rule fixed in advance, interval includes zero).
+
+**Status:** done, awaiting the author's review before Model 2 (random forest).
+
+### Step 20b: Model 2, random forest (`notebooks/03_models.ipynb`)
+
+**Grid (declared before running):** 300 trees, `max_features = sqrt`, no class weights; `max_depth` in {3, 6, none} x `min_samples_leaf` in {100, 50, 20, 5} = 12 settings per feature set; simplest first (shallower, then larger leaf); one-SE rule; both feature sets. Added `random_forest_model` to `src/models.py` and fixed `one_se_choice` to accept tuple settings.
+
+| | PR-AUC mean | pooled | Brier | Cost r=3 | r=4 | r=5 |
+|---|---|---|---|---|---|---|
+| Locked logistic | 0.438 | 0.632 | 0.116 | 31.4 | 34.8 | 36.8 |
+| Forest, price only (depth 3, leaf 100) | 0.406 | 0.548 | 0.120 | 30.3 | 33.8 | 38.2 |
+| Forest, price + OVX + events (depth 3, leaf 100) | 0.426 | 0.549 | 0.121 | 29.6 | 34.0 | 39.7 |
+
+Best mean PR-AUC over the 24 settings: 0.424 (price only, depth none, leaf 50) and 0.434 (extended, depth 6, leaf 100); both below the locked model. Range over all settings 0.401 to 0.434.
+
+**Adoption rule (r = 3):** both forests fail all three criteria. Cost savings 1.12 (interval -0.7 to 3.2) and 1.82 (-1.7 to 5.8): both include zero. Better than the locked model in 3 of 7 and 2 of 7 years. **Locked logistic stays.**
+
+**Why the forest is worse:** 2020. PR-AUC 0.571 and 0.587 against 0.756 for the locked model (no-skill 0.488). In 2020 the 20-day volatility peaked at 0.452 against a training maximum of 0.234, and 8.5% of 2020 days were above the training maximum. Trees predict averages of training days and cannot go beyond them: no forest prediction exceeds 0.7. In 2015 and 2023 the forest is on par with the logistic (0.585 vs 0.569, 0.366 vs 0.363, price only). Most flexible settings (leaf 5, no depth limit) are worst (0.401, Brier 0.128): bias-variance, Lecture 6.
+
+**Be able to explain:** why trees cannot extrapolate (structural-break limitation from the project description); why overlapping labels make flexible models memorise noise; why forests need no log or scaling; why a lower cost at r = 3 alone is not enough (dearer at r = 1 and r >= 5, interval includes zero).
+
+**Status:** done, awaiting review before Model 3 (SVM).
+
+### Step 20c: random forest, round 2 (plan written before running)
+
+**Why:** round 1 (step 20b) tuned `max_depth` x `min_samples_leaf` with `max_features = sqrt` held fixed. `max_features` is the setting that makes a random forest different from plain bagging (it controls how alike the trees are), and it was never varied. External feedback pointed this out; this round closes the gap. It is a second tuning round after seeing round 1, so the total number of forest settings tried is counted and reported.
+
+**Round 2 grid (depth unlimited, 300 trees, no class weights):**
+- price only: `max_features` in {1, 2, 3, 4} x `min_samples_leaf` in {200, 100, 50}
+- price + OVX + events: `max_features` in {1, 3, 5, 9} x `min_samples_leaf` in {200, 100, 50}
+- plus one reference row per feature set: the Lecture 10 default (`max_features = sqrt`, leaf 1, depth unlimited), not eligible for selection.
+- Simplest first (for the one-SE rule): larger leaf first, then fewer `max_features`.
+
+**Stage 2:** `max_samples` (share of rows each tree sees) in {0.3, 0.6, 1.0}, tried only on the round 2 one-SE winner of each feature set; simplest first = 0.3, 0.6, 1.0.
+
+**Selection and adoption:** the plain one-SE rule as declared in step 20 decides. Adoption rule against the locked logistic is unchanged (mean and pooled PR-AUC higher; cheaper at r = 3 with a 60-day block-bootstrap interval that excludes zero; better in more than half the scored years).
+
+**Checks and diagnostics (added to the plan now):**
+- Tree count: 100, 300 and 1000 trees on the final setting; the number of trees is not tuned, only confirmed.
+- Paired diagnostic, **added after seeing that the plain one-SE rule always picked the simplest setting**: for each setting, the standard error of the per-year PR-AUC *difference* to the best setting. It is reported next to the decision rule, labelled as added afterwards, and does not change any decision. Applied to the logistic grid, round 1 and round 2.
+- Near-duplicate features: correlations between `vol_5d`, `vol_20d` and `vol_ratio`, to see why `max_features` may matter.
+- Out-of-bag scoring is not used: neighbouring days share 9 of 10 target days, so a day left out of a tree's bootstrap still has a near-twin inside it, and the score would be optimistic.
+- Expected: 2020 cannot be fixed by any setting (volatility far above the training range), so the forest probably stays behind the logistic.
+
+**Total forest settings after this round:** 24 (round 1) + 24 + 2 defaults + 4 (`max_samples` 0.3 and 0.6 for two feature sets) = 54.
+
+### Step 20c results: random forest, round 2 (`notebooks/03_models.ipynb`, Model 2b)
+
+**Round 2 grid ran as declared** (depth unlimited, 300 trees): price only `max_features` {1, 2, 3, 4} x leaf {200, 100, 50}; extended `max_features` {1, 3, 5, 9} x leaf {200, 100, 50}; Lecture 10 default as reference; stage 2 `max_samples` {0.3, 0.6, 1.0} on the one-SE winner. Total forest settings tried: 54. Switched the forest to `n_jobs=1` (results identical; multi-threading was extremely slow on this machine).
+
+| Mean PR-AUC | price only | price + OVX + events |
+|---|---|---|
+| Lecture 10 default (leaf 1, sqrt) | 0.385 | 0.388 |
+| Best of round 2 | 0.431 (leaf 50, mf 4) | 0.441 (leaf 50, mf 1) |
+| Locked logistic | 0.438 | |
+
+**The declared one-SE rule picked a degenerate forest:** leaf 200, `max_features` 1, `max_samples` 0.3 for both feature sets (mean PR-AUC 0.366 and 0.365, cost at r = 3 of 39.0 and 40.4, adoption fails with savings of -7.6 and -9.0). Its probabilities are one constant number per year in 2012-2015, because the first folds have only 509-1,291 training rows and a tree on 30% of them cannot be split into leaves of 200 days. The rule is kept as declared; this is a design weakness of the grid (absolute leaf size) and of the plain one-SE rule (SE about 0.1 makes almost any setting "within one SE").
+
+**Fairness check (added, labelled as such):** the best-mean setting of round 2 for each feature set, chosen on the same folds it is scored on.
+
+| | PR-AUC mean | pooled | Brier | Cost r=3 | r=4 | r=5 | r=10 | highest p |
+|---|---|---|---|---|---|---|---|---|
+| Locked logistic | 0.438 | 0.632 | 0.116 | 31.4 | 34.8 | 36.8 | 53.1 | 0.99 |
+| Forest, price only (leaf 50, mf 4) | 0.431 | 0.552 | 0.119 | 30.1 | 34.2 | 38.1 | 62.9 | 0.78 |
+| Forest, extended (leaf 50, mf 1) | 0.441 | 0.594 | 0.124 | 29.1 | 35.4 | 41.8 | 64.4 | 0.54 |
+
+Adoption rule (r = 3): both fail criterion 1 (pooled PR-AUC lower) and criterion 2 (savings 1.27, interval -1.1 to 3.8; 2.32, interval -1.5 to 6.6). The extended forest passes criterion 3 (4 of 7 years). **Locked logistic stays.** 2020 PR-AUC: 0.595 and 0.644 against 0.756.
+
+**Other findings**
+- `max_features` has a small, inconsistent effect: best at 4 (plain bagging) for price features at leaf 50, best at 1 for the extended set at leaf 50 but 3 at leaf 200. The theory (near-duplicate features make trees alike) is sound but gives no clear gain here.
+- Number of trees (100, 300, 1000) on the best settings: 0.429, 0.431, 0.430 (price only); 0.442, 0.441, 0.431 (extended). 300 is fine.
+- Paired diagnostic (added afterwards, does not change any decision): for the extended logistic only C = 3 and 10 are within one paired SE of the best, so the paired rule would pick C = 3 instead of 0.01; for forests the paired SE is 0.003-0.025 and almost every extended-set setting is within one paired SE of the best.
+- Out-of-bag scoring not used (neighbouring days share 9 of 10 target days, so the score would be optimistic).
+
+**Be able to explain:** what `max_features` does and why it controls the correlation between trees; why more trees cannot fix that; why the one-SE rule picked a degenerate forest; why leaf size in rows interacts with the size of the training set; why out-of-bag scoring leaks with overlapping labels; why no forest setting can fix 2020.
+
+**Status:** done, awaiting review before Model 3 (SVM).
+
+---
+
+## Step 20d: Model 3, support vector machine (plan written before running)
+
+**Source:** Lecture 11 (SVM recipe and pitfalls). The tuning follows it:
+1. **Scale first** (Pitfall 1): the kernel is a function of distances. Same preprocessing as the logistic model (log of the volatility columns, then `StandardScaler`), fitted inside each fold.
+2. **Probabilities** (Pitfall 2): no `probability=True`. Probabilities come from `CalibratedClassifierCV(SVC(), method="sigmoid", ensemble=False)` (Platt scaling), as the lecture says since scikit-learn 1.9. This is needed because the cost rule p >= 1/(1+r) uses probabilities. Platt scaling is monotone, so ranking (PR-AUC) is the same as ranking by the SVM's signed distance. Internal calibration uses 5 contiguous folds; it only ever sees the training rows of the outer fold, but it is not purged, so a few rows near each internal boundary overlap in target days (limitation, noted).
+3. **Tune C and gamma together** (Pitfall 3) on a 2D log grid and read the whole heatmap, not only the best cell.
+4. Linear SVM first (lecture workflow 1, one knob), then RBF (workflow 2, C x gamma).
+
+**Grids (the lecture's, unchanged):**
+- Linear: C in {0.01, 0.1, 1, 10, 100}.
+- RBF: C in {0.1, 1, 10, 100} x gamma in {0.001, 0.01, 0.1, 1} (16 cells).
+- Reference row per feature set: C = 1, gamma = "scale" (scikit-learn default), not eligible for selection.
+- Both feature sets (price only, price + OVX + events), no class weights (calibration), same walk-forward folds, headline r = 3.
+- Total settings: 2 x (5 + 16) + 2 reference = 44.
+- Polynomial kernel (lecture workflow 3) is not run: the lecture itself advises against reporting it (same score, most parameters to justify) and the project plan names RBF. Can be added if wanted.
+
+**Simplest first (for the one-SE rule):** linear: smaller C first. RBF: smaller gamma first (smoother boundary), then smaller C.
+
+**Selection, fixed now (because the plain one-SE rule picked a degenerate forest in step 20c):** for each kernel and feature set two arms are evaluated and clearly labelled:
+- (a) the **one-SE choice** (the declared rule);
+- (b) the **best-mean setting**, chosen on the folds it is scored on and therefore optimistic.
+A model is adopted only if arm (a) passes the adoption rule of step 20. If only (b) passes, it is reported as "not adopted, selected on the scored folds, would need confirmation on untouched data". For both arms the number of distinct predicted probabilities per year is reported, to spot a constant (degenerate) forecast.
+
+**Adoption rule against the locked logistic (r = 3), unchanged:** (1) mean and pooled PR-AUC both higher; (2) cheaper at r = 3 with a 60-day block-bootstrap interval of the saving that excludes zero; (3) better in more than half the scored years.
+**Paired-SE diagnostic** (added afterwards in 20c) is shown next to the heatmaps; it does not change decisions.
+**Expectation:** like the forest, an RBF SVM cannot extrapolate beyond the training range (its kernel decays to a constant far from the training points), so 2020 will probably be weak; the linear SVM can extrapolate.
+
+### Step 20d results (as declared, unweighted) and amendment (written before the amended run)
+
+**Result as declared (no class weights, Platt scaling, lecture grids; 44 settings):** poor everywhere. Examples at r = 3 (locked logistic 31.4): linear price only 62-64, linear extended 42.5-44.2, RBF price only 61-63, RBF extended 47.3. Pooled PR-AUC 0.20-0.56 against 0.632 (linear price only 0.204: below the no-skill level of 0.21). All arms fail the adoption rule; savings are negative and most intervals exclude zero in the wrong direction (e.g. -12.8 with interval -28.2 to -0.4 for linear extended). Brier 0.149-0.166 (reference for always predicting 21%: 0.166); the highest probability any arm outputs is 0.31-0.66.
+
+**Diagnosis (scratch checks, not a coding bug):**
+- The unweighted linear SVM (C = 1) puts the 5th to 95th percentile of its training decision values at exactly -1.00 (1,055 of 2,571 days are support vectors): hinge loss is flat past the margin (Lecture 11), so almost all "not high-volatility" days tie at -1 and the ranking among them is lost.
+- With almost no spread to calibrate, the Platt fit is unstable: the fitted slope is +484 in 2014, -1,122 in 2016, -981 in 2017, and small values in other years, so the ranking is inverted in some folds. Calibrating on shuffled internal folds does not fix it (pooled 0.417).
+- Raw decision-function ranking, 2014-2023, pooled / mean over scored years: logistic 0.632 / 0.438; linear C = 0.01, 1, 100: 0.333 / 0.385, 0.366 / 0.383, 0.379 / 0.396; RBF C = 1 gamma = 0.01: 0.561 / 0.397; **linear C = 1 with `class_weight="balanced"`: 0.622 / 0.432**.
+
+**Amendment (made after seeing the unweighted results; this is a post-hoc change and is reported as one):** for the SVM only, repeat the same grids (same lecture grids, same two feature sets, same folds, same selection rules, same adoption rule) with `class_weight="balanced"`, still followed by Platt scaling. Rationale: for the SVM the weights are what keeps a ranking signal at all, and the Platt step is what restores honest probabilities (it fits a monotone map from decision values to probabilities, which also absorbs the shift that the weights cause). The earlier reasoning against class weights applied to the logistic regression, where no recalibration step follows. Both rounds are reported. Settings tried for the SVM: 44 + 44 = 88. The unweighted round stays in the notebook as the declared result.
+
+### Step 20d results: Model 3, SVM (`notebooks/03_models.ipynb`)
+
+Followed Lecture 11: scale first (log of the volatility columns + `StandardScaler`, inside each fold), Platt scaling through `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `probability=True`, C x gamma tuned together on the lecture grid with the whole heatmap shown, linear first then RBF. `src/models.py` gained `svm_model` and the shared `log_and_scale` helper (logistic model reproduces the locked results exactly after the refactor).
+
+**Declared round (no class weights):** fails. Mean PR-AUC 0.32-0.47, pooled 0.20-0.56, cost at r = 3 of 42-64 against 31.4 (locked). All 7 candidate arms fail the adoption rule, most with savings whose interval lies below zero.
+
+**Diagnosis:** the linear SVM's training decision values are -1.00 from the 5th to the 95th percentile (hinge loss flat past the margin, 1,055 of 2,571 days are support vectors), so most days tie and the ranking is lost (raw-score pooled PR-AUC 0.366 against 0.632 for the logistic). The Platt slope is unstable: +484 (2014), -1,122 (2016), -981 (2017). With `class_weight="balanced"`: raw pooled 0.622, mean 0.432, Platt slopes -0.62 to -0.97 in every year.
+
+**Amended round (balanced class weights + Platt; post-hoc change made after seeing the declared round, logged before running):** same grids and rules. 8 candidate arms, none adopted.
+
+| Arm (r = 3) | PR-AUC mean | pooled | Brier | Cost | Saving vs locked (interval) | Years better |
+|---|---|---|---|---|---|---|
+| Locked logistic | 0.438 | 0.632 | 0.116 | 31.4 | | |
+| Linear, price only (one-SE, C=0.01) | 0.431 | 0.630 | 0.117 | 31.3 | 0.12 (-1.2 to 1.4) | 2/7 |
+| Linear, price only (best, C=0.1) | 0.432 | 0.632 | 0.117 | 30.8 | 0.58 (-0.7 to 1.7) | 3/7 |
+| Linear, extended (one-SE, C=0.01) | 0.487 | 0.658 | 0.114 | 30.0 | 1.43 (-3.5 to 7.2) | 6/7 |
+| Linear, extended (best, C=0.1) | 0.487 | 0.660 | 0.115 | 29.0 | 2.36 (-2.1 to 7.8) | 6/7 |
+| RBF, price only (one-SE, gamma 0.001, C 0.1) | 0.418 | 0.559 | 0.132 | 35.4 | -4.02 (-8.5 to 0.5) | 3/7 |
+| RBF, price only (best, gamma 0.001, C 100) | 0.436 | 0.632 | 0.117 | 30.7 | 0.66 (-0.7 to 2.0) | 4/7 |
+| RBF, extended (one-SE, gamma 0.001, C 0.1) | 0.430 | 0.605 | 0.127 | 40.9 | -9.46 (-17.8 to -2.4) | 3/7 |
+| RBF, extended (best, gamma 0.001, C 100) | 0.485 | 0.636 | 0.120 | 29.8 | 1.58 (-3.5 to 7.5) | 5/7 |
+
+**Findings**
+- The balanced SVM matches the logistic regression and nothing more. No arm passes criterion 2.
+- The RBF kernel is only competitive at gamma = 0.001 (nearly linear); with gamma = 1 the price-only mean PR-AUC is 0.348-0.375 and the cost up to 46 (bias-variance, Lecture 6). The scikit-learn default (gamma = scale) scores 0.372 and 0.389.
+- The one-SE rule again picks the smoothest corner (gamma 0.001, C 0.1), which underfits; best-mean arms are shown next to it.
+- With OVX and events, the logistic, the linear SVM and the small-gamma RBF all reach mean PR-AUC of about 0.48-0.50 and cost 29-30 at r = 3, and are all dearer than the locked model at r = 4 and r = 5: the gain depends on the features and r, not on the model, and is not significant. In 2016 all extended arms fall to about 0.05.
+- SVM settings tried in total: 88.
+
+**Be able to explain:** the maximum margin and support vectors; why C is the price of a violation (bias-variance); what gamma controls and why large gamma overfits; why scaling matters for a distance-based kernel; why `probability=True` is replaced by `CalibratedClassifierCV`; why hinge loss gives tied scores on imbalanced data and how class weights fix the ranking while Platt scaling restores probabilities; why the amendment is reported as post-hoc.
+
+**Status:** done; awaiting review. Next: Model 4 (gradient boosting, Lecture 12 recipe).
+
+### Step 20e plan: Model 4, gradient boosting (`notebooks/03_models.ipynb`; written before running)
+
+Follows Lecture 12 (recipe: starting settings with early stopping first, no grid; then a small `learning_rate` x `max_depth` grid; extra regularisation next; choose by CV). `HistGradientBoostingClassifier`, same two feature sets, same folds, same metric, same selection and adoption rules as Models 1-3. No scaling or log transform (trees only compare values), no class weights (probabilities stay on the base rate).
+
+**One adaptation, declared now.** The lecture uses `early_stopping=True`. HistGB then holds out a *random* 10% of the training rows to decide when to stop. Neighbouring days share 9 of 10 target days (same leak that ruled out the forest's OOB score), so the stopping loss would look too good and stop too late. The grid therefore uses chronological early stopping: the last 20% of the training rows (after a 10-day purge) decide the number of trees (lowest log-loss, budget 2000 trees), then the model is refitted on all training rows with that number. The lecture's built-in early stopping is run on the starting settings only, as a side comparison.
+
+**Rounds**
+1. Starting settings (`learning_rate=0.05`, `max_depth=4`, budget 2000, early stopping), both stopping variants, both feature sets. No grid. Report the number of trees chosen per fold and whether the 2000 budget is ever reached.
+2. Small grid, chronological stopping: `learning_rate` in {0.01, 0.05, 0.1} x `max_depth` in {2, 3, 4, 6} per feature set (24 settings). Depth 2 is added to the lecture's 3-6 because the signal is weak and the data small. The tree count is not tuned.
+3. Regularisation (lecture step 4), on the best-mean (`learning_rate`, `max_depth`) of round 2 per feature set: `min_samples_leaf` in {20, 50, 100, 200} x `max_features` in {1.0, 0.5} (8 settings per set).
+4. Declared selection: one-SE rule (simplest first = shallower, then smaller learning rate) per round, with best-mean arms and the paired-SE diagnostic shown beside it as for the forest. Adoption rule against the locked model unchanged (step 20). Settings tried are counted and reported.
+5. Permutation importance (Lecture 12, pitfall 3) for the best boosting arm, on the validation years (PR-AUC as the score), since `HistGradientBoostingClassifier` has no `feature_importances_`.
+6. After Model 4: one closing section that puts the best arm of every model family side by side (cost table, per-year PR-AUC) and states the Part 1 decision.
+
+**Expectation (stated before running):** boosting should not beat the locked logistic; like the forest it cannot extrapolate (2020), and with ~2,500-3,300 overlapping, noisy rows it will mostly fit noise unless leaves are large.
+
+### Step 21 plan, details (added before running; the notebook is `notebooks/04_pairs.ipynb`)
+
+- **Model tested:** the final model of step 20, which stays the locked logistic regression (price only, C = 1, features from the pair's own close) unless step 20 adopts another model. Only that model is run; nothing is tuned per pair. If step 20 ends with a different model, this plan is updated here before anything runs.
+- **Data:** Yahoo Finance daily OHLC from 2010 for EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF, USDSEK, and USDNOK as reference row (`src.data.load_pair`, cached under `data/raw/pairs/`, same bad-tick cleaning as USD/NOK; dropped rows are listed in the notebook). Each pair uses its own trading calendar. USD/NOK is rerun through this new path as a check: it must reproduce the step 20 locked results.
+- **Design A (headline, refit per pair):** same purged expanding walk-forward folds (validation years 2012-2023, 10-day purge), the label cutoff is the 80th percentile of that pair's forward volatility in the fold's training rows, the model is refitted in every fold, and the persistence baseline (rank by 20-day volatility, cutoff tuned on earlier years) is rebuilt per pair. A year is scored if it has at least 10 high-volatility days and is 2014 or later, so the number of scored years can differ by pair and is reported. The test set (2024 onward) stays unopened for every pair.
+- **What is reported per pair:** mean and pooled PR-AUC against the no-skill rate, Brier score, cost per 100 days at r = 3 (headline) and r = 4 for the model (alert at p >= 1/(1+r)) and for persistence (tuned cutoff), the saving over persistence at r = 3 with a 60-day block-bootstrap interval, the number of scored years in which the model beats persistence, and PR-AUC per scored year. Because the pair's own base rate differs year to year, PR-AUC is always read against the no-skill rate of the same year.
+- **Design B (secondary, frozen transfer):** the model fitted on USD/NOK only (same folds, USD/NOK label cutoff), applied unchanged to each pair's features. Only the ranking is compared (PR-AUC against the pair's own labels), because USD/NOK-trained probabilities are not calibrated to another pair's volatility level. Reported next to design A, not as a headline.
+- **Not done on purpose:** no OVX (oil implied volatility is a NOK/CAD story), no events, no per-pair tuning; one model, seven pairs. Conclusions only about this model.
+- **Expectation (stated before running):** the model should beat no-skill on every pair, since volatility clusters in all currencies. Persistence will be hard to beat, as it is for USD/NOK (saving not significant). Calibration may differ by pair.
+
+## Step 22: stress test, 2014-2015 oil shock (plan written before running; `notebooks/06_stress_test.ipynb`)
+
+**Question (from the project description):** trained strictly on data before June 2014 and then frozen, does the model warn through the late-2014 oil collapse, how do the linear model and the tree models compare under this structural break, and what happens to calibration?
+
+**Design.**
+- **Training:** rows with t + 10 trading days before 2014-06-01 (the label at t looks 10 days ahead), from the start of the data. The high-volatility label cutoff is the 80th percentile of forward volatility in these training rows and stays **frozen** for the whole stress window. No retraining and no refitting at any point.
+- **Models (price features only, final settings of step 20):** locked logistic (C = 1); random forest (300 trees, min_samples_leaf 50, max_features 4); gradient boosting (learning rate 0.1, depth 3, chronological early stopping on the last 20% of the training rows); persistence (alert when 20-day volatility is above the cutoff that minimises the r = 3 cost on the training rows). The SVM is left out (it matched the logistic regression).
+- **Stress window:** 2014-06-02 to 2015-12-31, scored day by day. Labels use the frozen cutoff, so the share of high-volatility days in the window is far above 20%, which is the point of the test; the no-skill PR-AUC is that share.
+- **Reported:** (1) timeline of USD/NOK, Brent, forward volatility against the frozen cutoff, and each model's probability; (2) early warning: the date each model's first alert (p >= 0.25, persistence rule for persistence) and the date the first high-volatility day occurs, the number of days between them, and the share of high-volatility days in the window that were alerted (recall) and the precision; (3) PR-AUC against no-skill and cost per 100 days at r = 3 and r = 4; (4) calibration: mean predicted probability and actual rate in the window, Brier score, highest predicted probability per model, calibration table by probability bin; (5) the training maximum of 20-day volatility against the window maximum (the extrapolation check).
+- **Expectation (stated before running):** the features are backward-looking, so no model warns before volatility has started rising; the first alerts come after the first high-volatility days. The logistic regression can go beyond the training range and will predict higher probabilities in late 2014, the tree models cannot (their probabilities are capped by training-day averages). All models will under-predict (mean probability well below the actual rate of high-volatility days), since the frozen label cutoff is far below the new volatility level.
+- No tuning in this step and no change to any model after seeing the results. The test set (2024 onward) is not used.
+
+## Step 23: equity indices (plan written before running; section 4 of `notebooks/04_pairs.ipynb`)
+
+**Question:** does the same model work on equity indices, a different asset class? **Design:** exactly design A and design B of step 21 on the S&P 500 (`^GSPC`) and the Nasdaq Composite (`^IXIC`), Yahoo Finance daily OHLC from 2010, same folds, label cutoff per index, locked logistic (price features from the index close), persistence per index, r = 3 and r = 4, no per-index tuning. Bad-tick cleaning for indices is limited to a close outside the day's high-low range (the spike rule used for FX would delete real equity crash and rebound days, e.g. March 2020), and the number of such rows is printed. Annualisation uses 252 days as for FX. The test set (2024 onward) stays unopened for the indices. **Expectation:** the model beats no-skill on both (volatility clustering is strong in equities); it roughly matches persistence; calibration may be off because equity volatility spikes are larger and more asymmetric, and the volatility of equities is higher after down moves (leverage effect), which `ret_5d` can partly capture.
+
+## Step 24: the single test-set read (plan written before running; nothing has been run on 2024 onward)
+
+- **Model:** the locked logistic regression (log of 5-day and 20-day realized volatility, vol ratio, 5-day return; standardised; L2, C = 1, no class weights), fitted once on all rows with t + 10 trading days before 2024-01-01 (from the start of the data). The label cutoff is the 80th percentile of forward volatility in these rows (fixed from now on).
+- **Test data:** all rows of `data/processed/merged.parquet` from 2024-01-01 that have a defined label (merged file last date 2026-09-21, sha256 `8ab0bd78f404a67e7eba17c367c2fbfaf3310fc3c529d87507ec9bcdedcc2075`; any later pull is not used). USD/NOK only. No tuning, no refit, no model change after reading.
+- **Metrics, read exactly once, at the headline r = 3:** (a) PR-AUC over the whole test period (pooled) against the no-skill rate (share of high-volatility days) and against persistence; (b) cost per 100 days at r = 3 with the cutoff p >= 0.25 for the model, with the persistence cutoff fixed at the value tuned on the 2014-2023 validation predictions at r = 3, and the two trivial rules (never alert: cost = 3 x positive rate; always alert: cost = share of non-high days); (c) Brier score and the count of alerts, hits and misses; (d) 60-day block bootstrap (10,000 resamples, seed 42) interval for the PR-AUC and for the cost saving against persistence.
+- **Reporting rule:** the numbers are reported as they come, in the report, whatever they are, with the caveat that the test period has very few high-volatility days (about 33 of 696 in an earlier count), so intervals are wide. The test set is not used for any decision.
+- **Expectation (stated before running):** the base rate in the test period is far below 20% (the period is calm compared with the training history that defines the cutoff), so the model will over-predict (mean probability above the actual rate) and the cost at r = 3 will be mostly false alarms; PR-AUC will be above the no-skill rate but low in absolute terms and with a very wide interval.
+- **When:** last, after Part 1, Part 2, the stress test and the indices are final and the assets are built.
+
+## Step 25: report assets (plan written before building)
+
+After the `03` run is verified: one script (`scripts/make_report_assets.py`) regenerates every figure (PNG, 200 dpi, `figures/`), every table (CSV, `tables/`) and `tables/results_summary.json` (per-year and pooled PR-AUC, Brier, cost at r = 3 with the bootstrap interval, adoption-rule results, settings tried, pair and index results, stress-test results; the test-set block is written only by the step 24 script). `requirements.txt` pinned to the installed versions, seeds and data pull dates and sources listed in `tables/data_sources.csv`, and a list of deviations from what was pre-declared (`tables/deviations.csv`).
+
+### Step 22 results (`notebooks/06_stress_test.ipynb`)
+
+Training rows 2010-01-01 to 2014-05-16 (1,118), frozen cutoff 0.1447; window 2014-06-02 to 2015-12-31, 414 days, 33% high-volatility days (no-skill PR-AUC 0.326). 20-day volatility stays inside the training range (window max 0.192, training max 0.234).
+
+| | PR-AUC | cost r=3 | cost r=4 | recall | precision | first alert (first high-vol day 2014-11-18) |
+|---|---|---|---|---|---|---|
+| logistic | 0.488 | 53.6 | 55.8 | 0.67 | 0.51 | 2014-12-08 |
+| forest | 0.544 | 48.8 | 56.3 | 0.73 | 0.51 | 2014-12-03 |
+| boosting | 0.503 | 64.3 | 75.1 | 0.50 | 0.52 | 2014-10-17 (a false alarm) |
+| persistence | 0.485 | 49.3 | 58.5 | 0.72 | 0.52 | 2014-12-03 |
+| never alert / always alert | 0.326 | 97.8 / 67.4 | 130.4 / 67.4 | | | |
+
+**Findings:** no early warning (all alerts 11-14 trading days after the first high-volatility day); every model under-predicts (mean p 0.21-0.24 vs 0.33); boosting is over-confident (41 days above 0.7, 51% right, highest p 0.98) and dearer than always alerting at r = 4; the extrapolation expectation was not testable because the window stays inside the training range. Differences among logistic, forest and persistence are small relative to the noise of one episode.
+
+**Be able to explain:** why a frozen model is late (backward-looking features); why the trees do not fail here (2014-15 level is inside the 2010-11 range) but did in 2020; why a frozen label cutoff makes the base rate 33%; why boosting's top probabilities are over-confident.
+**Status:** done.
+
+### Step 21 and 23 results (`notebooks/04_pairs.ipynb`)
+
+USD/NOK through the new data path reproduces the locked model (mean PR-AUC 0.43766, cost 31.402). Locked logistic refitted per asset (design A), scored years 2014-2023 with at least 10 high-volatility days (4 to 9 per asset):
+
+| | scored yrs | no-skill | persistence PR-AUC | model PR-AUC | cost r=3 model / persistence | saving (interval) | years better |
+|---|---|---|---|---|---|---|---|
+| USDNOK | 7 | 0.300 | 0.431 | 0.438 | 31.4 / 38.5 | 7.1 (-0.3 to 17.6) | 4/7 |
+| EURUSD | 5 | 0.192 | 0.213 | 0.225 | 27.5 / 30.5 | 3.0 (-5.4 to 13.6) | 4/5 |
+| GBPUSD | 9 | 0.261 | 0.345 | 0.350 | 53.8 / 60.3 | 6.5 (-3.1 to 18.6) | 7/9 |
+| USDJPY | 7 | 0.235 | 0.346 | 0.363 | 34.2 / 36.8 | 2.7 (-3.0 to 6.5) | 3/7 |
+| AUDUSD | 5 | 0.272 | 0.413 | 0.410 | 29.8 / 31.1 | 1.3 (-2.5 to 6.2) | 2/5 |
+| USDCAD | 6 | 0.197 | 0.345 | 0.333 | 27.1 / 26.5 | -0.6 (-4.8 to 4.1) | 1/6 |
+| USDCHF | 4 | 0.215 | 0.251 | 0.267 | 24.6 / 26.7 | 2.1 (-2.8 to 8.0) | 2/4 |
+| USDSEK | 6 | 0.170 | 0.212 | 0.208 | 25.6 / 32.4 | 6.8 (-2.9 to 20.2) | 1/6 |
+| SP500 | 8 | 0.290 | 0.454 | 0.505 | 30.7 / 37.5 | 6.9 (0.7 to 14.2) | 7/8 |
+| NASDAQ | 9 | 0.315 | 0.500 | 0.534 | 32.7 / 38.9 | 6.2 (1.0 to 11.6) | 8/9 |
+
+**Findings.** Beats no-skill everywhere (edge small for EURUSD, USDCHF, USDSEK; below no-skill in 2015 for EURUSD and USDCHF, the SNB franc shock). Currencies: within +-0.02 PR-AUC of persistence, cheaper at r = 3 on 7 of 8 but no interval excludes zero. Equity indices: clearly better than persistence and the only assets with an interval that excludes zero (also at r = 4: 35.8 and 39.9 against 48.2 and 48.6). Reason: coefficient on `ret_5d` is -0.49 and -0.48 for the indices (leverage effect) and between -0.14 and +0.14 for currencies. Calibration travels partly (too high on EURUSD, USDCHF, USDCAD, USDSEK; close on NOK, GBP, JPY and the indices). Frozen transfer (design B) is within +-0.017 of refitting for currencies but clearly worse for indices (0.411 and 0.459 against 0.505 and 0.534). The index expectation of step 23 (roughly matches persistence, calibration may be off) was wrong in the favourable direction; the index result was not tuned for. Cautions: 4-9 scored years per asset; pairs share the USD and crises; the two indices are heavily overlapping. Test set not used for any asset. Settings tried: none (one fixed model).
+
+**Deviation:** step 21's early plan text said "label cutoff from 2010-2018 training data, folds 2014-2023"; the notebook uses the Part 1 folds (validation years 2012-2023, scored from 2014) so that USD/NOK reproduces Part 1 exactly.
+
+**Status:** done.
+
+## Step 26: implied-volatility benchmark for the equity indices (plan written before running; `notebooks/07_vix_benchmark.ipynb`)
+
+**Why:** step 23 showed the locked model beating *persistence* on the S&P 500 and Nasdaq. Persistence is a weak benchmark for equities; the practitioner benchmark is market-implied volatility (VIX for the S&P 500, VXN for the Nasdaq-100). This step asks how much the price-only model adds beyond, or loses against, the implied-volatility measure. Added after seeing the step 23 result and logged here before anything is run.
+
+**Data (public, FRED):** `VIXCLS` (CBOE VIX) for the S&P 500, `VXNCLS` (CBOE Nasdaq-100 volatility index) for the Nasdaq Composite. Aligned to each index's trading days, forward-filled across holidays only (never backward). The index is computed from option prices at the equity close, so its value on day *t* is known at the close of day *t*.
+
+**Design:** same label cutoffs, folds (validation 2012-2023, scored 2014-2023 with at least 10 high-volatility days), cost (r = 3 headline, r = 4 shown) and bootstrap (60-day blocks, 10,000 resamples, seed 42) as step 23. No tuning anywhere (logistic C = 1, fixed in advance). Arms per index:
+1. **persistence:** rank by 20-day realized volatility (as in step 23);
+2. **implied-vol rule:** rank by the implied-volatility index, alert cutoff tuned on earlier years (the same treatment as persistence);
+3. **price only:** the locked model;
+4. **implied only:** logistic regression on log(index level) alone (calibrated probabilities from the implied-volatility index);
+5. **price + implied:** the locked features plus log(index level).
+Comparisons with a bootstrap interval of the r = 3 saving, per-year PR-AUC and years better: (3) vs (2); (5) vs (3); (5) vs (4); (4) vs (2).
+
+**Expectation (stated before running):** implied volatility is forward-looking (it prices the next 30 days), so the implied-vol rule will beat persistence and probably the price-only model; price + implied will be the best or tied best; the price-only model's advantage over persistence will not mean it beats implied volatility. The honest claim for the price-only model on equities is then "better than persistence, behind a market-implied benchmark".
+
+**Notes:** adds `vix_level` to `LOG_COLUMNS` in `src/models.py` (log scale, like `ovx_level`; no effect on earlier results), and `load_implied_vol` to `src/data.py`. The test set (2024 onward) stays unopened.
+
+### Step 26 results (`notebooks/07_vix_benchmark.ipynb`)
+
+S&P 500 against VIX (8 scored years), Nasdaq Composite against VXN (9 scored years); logistic C = 1 in every arm, nothing tuned.
+
+| r = 3 | PR-AUC mean (S&P / Nasdaq) | cost per 100 days (S&P / Nasdaq) |
+|---|---|---|
+| persistence (20-day vol) | 0.454 / 0.500 | 37.6 / 38.9 |
+| implied-vol rule (tuned cutoff) | 0.568 / 0.582 | 35.1 / 34.7 |
+| price only (locked) | 0.505 / 0.534 | 30.7 / 32.7 |
+| implied only (logistic on log level) | 0.568 / 0.582 | 29.3 / 27.9 |
+| price + implied | 0.556 / 0.575 | 29.2 / 27.7 |
+
+**Findings:** (1) implied volatility ranks better than the price-only model (better in 7/8 and 9/9 years; pooled PR-AUC equal on the S&P 500); (2) in cost the price-only model is within the noise of the calibrated implied-only model (savings 1.4, interval -3.7 to 6.3, and 4.9, -0.2 to 10.7); (3) the calibrated logistic on the implied index beats the tuned-cutoff implied rule (5.8, 1.1 to 11.8; 6.8, 1.9 to 12.7) with identical ranking, so calibration plus the cost-theory cutoff is what pays; (4) the implied rule does not clearly beat persistence in cost (2.4, -3.3 to 8.7; 4.3, -2.2 to 11.0); (5) price + implied is no better than implied only (0.1 and 0.2), but beats price only on the Nasdaq (5.1, 0.5 to 10.7; 9/9 years). The expectation of step 26 held on ranking (implied better than price-only), and was too strong on price + implied being best (tied with implied only). Honest claim for the report: better than persistence, level with a calibrated implied-vol model in cost, behind it in ranking. Test set not used.
+
+**Be able to explain:** what VIX is and why it is forward-looking; why a tuned cutoff on a rank score can cost more than a calibrated probability with the cost-theory cutoff; why PR-AUC is the same for the rule and for the logistic on the same series; why a statistically indistinguishable cost does not mean equal quality.
+
+**Status:** done.
+
+### Step 20e results: Model 4, gradient boosting (`notebooks/03_models.ipynb`)
+
+`src/models.py` gained `ChronologicalBoosting` and `boosting_model`. Followed the Lecture 12 recipe: starting settings with early stopping (no grid), learning rate x depth grid (3 x 4), regularisation (`min_samples_leaf` x `max_features`, 4 x 2), permutation importance. Tree count never tuned (budget 2000). 44 runs in total.
+
+- Starting settings (lr 0.05, depth 4): mean PR-AUC 0.426 / 0.409 (price only / extended) with chronological stopping, 0.416 / 0.382 with the lecture's built-in stopping. Chronological tree counts are erratic (3 to 1,893 across folds; hold-out of about 500 overlapping rows), built-in 37 to 365.
+- Grid: mean PR-AUC 0.403-0.430 (price only), 0.390-0.425 (extended); learning rate matters little, depth 6 is worse. Best mean: (0.1, 3) price only, (0.05, 2) extended.
+- Regularisation: no effect for price only (0.407-0.430); for extended, leaf 200 lifts mean PR-AUC 0.425 to 0.469, pooled 0.442 to 0.569, Brier 0.142 to 0.117, cost at r = 3 from 36.2 to 27.9.
+- Best boosting arm (extended, lr 0.05, depth 2, leaf 200): cost 27.9 against 31.4 (saving 3.5, interval -0.5 to 8.0), cheaper at r = 1 to 5, dearer at r = 10; fails criterion 1 (pooled 0.569 < 0.632) and criterion 2; 4/7 years better. 2020: 0.638 (price only 0.605) against 0.756. Not adopted.
+- Permutation importance: vol_20d dominates (0.067 price only, 0.075 extended); extended also ovx_level 0.029, CPI flag 0.016, payrolls 0.010, FOMC 0.006.
+
+**Part 1 decision:** none of the eight best-mean arms is adopted; the locked logistic regression (price only, C = 1, alert at p >= 0.25) is the final model. Settings tried: logistic 14, forest 54, SVM 88, boosting 44.
+
+**Be able to explain:** residuals as negative gradients (log-loss gives y - p); why shallow trees and a small learning rate; why a random early-stopping hold-out leaks here; why the tree count is not grid-searched; why leaf 200 helps the extended set; why permutation importance replaces `feature_importances_`; why correlated features understate importance.
+
+**Status:** done. Part 1 closed.
+
+### Step 24 pre-run checks (done immediately before the test-set read)
+
+Unit tests (`tests/test_leakage.py`, 5 passed): training labels never reach the validation year; forward volatility uses only the next 10 days; price features do not look ahead; the label cutoff and predictions of a fold do not change when data after the training window is altered; chronological early stopping runs. `requirements.txt` pinned (scipy and nbformat added). Data file sha256 checked by the script against the value logged in step 24. The user asked for the code to be finished and the read to be done after all other steps were final (2026-11-12); the script refuses to run twice.
+
+### Step 24 results: the single test-set read (2026-11-12, `scripts/read_test_set.py`, output `tables/test_set_result.json`, `figures/fig_test_set.png`)
+
+Locked logistic regression fitted once on rows before 2024 (label cutoff 0.1432 annualised); 696 test days (2024-01-01 to 2026-09-07), **28 high-volatility days (4.0%)**, against 20% by construction in the training rows.
+
+| | value |
+|---|---|
+| PR-AUC, model (bootstrap interval) | **0.078** (0.004 to 0.216) |
+| PR-AUC, persistence / no-skill | 0.084 / 0.040 |
+| Cost per 100 days at r = 3, model | 14.8 (47 alerts, 7 hits, 21 missed) |
+| persistence (cutoff 0.1215 tuned on 2014-2023) | 15.5 |
+| never alert / always alert | 12.1 / 96.0 |
+| Saving over persistence (interval) | 0.7 (0.14 to 1.58) |
+| Brier / mean predicted probability | 0.052 / 0.102 (actual rate 0.040) |
+
+**Reading.** As expected before the run: the test period is calm compared with the history that defines the label, so the model over-predicts (mean probability 0.10 against an actual 0.04) and most alerts are false alarms. The ranking is about 2 times the no-skill level but low in absolute terms and with a very wide interval (28 positives); it is level with persistence (0.078 against 0.084). At r = 3 the model costs more than never alerting (14.8 against 12.1): with a base rate of 4% an alert at p >= 0.25 does not pay for itself, which is the cost rule working as designed on a base rate far below the 20% that the cutoff p >= 1/(1+r) implicitly assumes for this calibration. The saving over persistence is 0.7 per 100 days with an interval just above zero, a statistically detectable but economically trivial difference (both rules are dearer than never alerting). Nothing was changed after the read. Declared expectation: confirmed on every point.
+
+**Be able to explain:** why the test base rate (4%) differs from 20% (label cutoff from training history, calm 2024-2026); why mean predicted probability is too high; why "never alert" is cheaper here; why PR-AUC must be read against the no-skill level; why the interval is wide (28 positives, blocks of 60 days); why this is not a reason to change the model after the fact.
+
+**Status:** done; the test set is not to be read again (the script refuses to).
