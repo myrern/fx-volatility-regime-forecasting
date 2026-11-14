@@ -1,0 +1,23 @@
+,,PR-AUC mean,PR-AUC pooled,cost r=3,cost r=4,Brier,saving r=3,saving 2.5%,saving 97.5%,years first better,scored years
+SP500,persistence,0.4540,0.6572,37.5499,48.1644,,,,,,
+SP500,implied-vol rule,0.5681,0.7281,35.1157,42.6975,,,,,,
+SP500,price only,0.5052,0.7264,30.6864,35.7542,0.1118,,,,,
+SP500,implied only,0.5681,0.7192,29.2897,34.0383,0.1111,,,,,
+SP500,price + implied,0.5565,0.7379,29.1700,34.3575,0.1082,,,,,
+SP500,price only vs persistence,,,,,,6.8635,0.7183,14.2458,7.0000,8.0000
+SP500,implied-vol rule vs persistence,,,,,,2.4342,-3.2721,8.6592,7.0000,8.0000
+SP500,price only vs implied only,,,,,,-1.3966,-6.3049,3.7111,1.0000,8.0000
+SP500,implied only vs implied-vol rule,,,,,,5.8260,1.0774,11.8117,0.0000,8.0000
+SP500,price + implied vs price only,,,,,,1.5164,-2.6337,5.5866,7.0000,8.0000
+SP500,price + implied vs implied only,,,,,,0.1197,-1.7159,1.9553,4.0000,8.0000
+NASDAQ,persistence,0.5004,0.7283,38.9465,48.6433,,,,,,
+NASDAQ,implied-vol rule,0.5818,0.7843,34.6768,41.1812,,,,,,
+NASDAQ,price only,0.5339,0.7647,32.7215,39.9042,0.1245,,,,,
+NASDAQ,implied only,0.5818,0.7685,27.8532,33.4796,0.1172,,,,,
+NASDAQ,price + implied,0.5745,0.7802,27.6536,34.3176,0.1153,,,,,
+NASDAQ,price only vs persistence,,,,,,6.2251,1.0375,11.5722,8.0000,9.0000
+NASDAQ,implied-vol rule vs persistence,,,,,,4.2698,-2.1558,11.0136,8.0000,9.0000
+NASDAQ,price only vs implied only,,,,,,-4.8683,-10.6544,0.1596,0.0000,9.0000
+NASDAQ,implied only vs implied-vol rule,,,,,,6.8236,1.8755,12.7294,0.0000,9.0000
+NASDAQ,price + implied vs price only,,,,,,5.0678,0.5188,10.6943,9.0000,9.0000
+NASDAQ,price + implied vs implied only,,,,,,0.1995,-1.4765,1.5962,2.0000,9.0000

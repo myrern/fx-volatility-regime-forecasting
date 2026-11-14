@@ -1,0 +1,8 @@
+series,provider,ticker / code,pulled
+"USD/NOK, EURUSD, GBPUSD, USDJPY, USDSEK daily OHLC",Yahoo Finance (yfinance),"NOK=X, EURUSD=X, GBPUSD=X, JPY=X, SEK=X",2026-09-21 (data/raw/usdnok.parquet and basket files)
+"AUDUSD, USDCAD, USDCHF daily OHLC",Yahoo Finance (yfinance),"AUDUSD=X, CAD=X, CHF=X",2026-11-11
+"S&P 500, Nasdaq Composite daily OHLC",Yahoo Finance (yfinance),"^GSPC, ^IXIC",2026-11-11
+VIX and VXN (implied volatility of the S&P 500 and Nasdaq-100),FRED,"VIXCLS, VXNCLS",2026-11-11
+OVX (crude oil volatility index),FRED,OVXCLS,2026-10-14
+Brent crude (stress-test chart only),FRED,DCOILBRENTEU,2026-09-21
+"Scheduled FOMC, CPI and payrolls dates",Federal Reserve and BLS public calendars,data/events.csv,2026-11-03 (file last written)

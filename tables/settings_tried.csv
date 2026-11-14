@@ -1,0 +1,5 @@
+family,settings tried (both feature sets)
+logistic,14
+random forest,54
+SVM,88
+gradient boosting,44

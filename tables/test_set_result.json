@@ -1,0 +1,29 @@
+{
+ "test rows": 696,
+ "first": "2024-01-01",
+ "last": "2026-09-07",
+ "label cutoff": 0.14324837530874449,
+ "high-vol days": 28,
+ "no-skill PR-AUC": 0.040229885057471264,
+ "PR-AUC model": 0.07787556760806921,
+ "PR-AUC persistence": 0.08386823983229091,
+ "PR-AUC model interval": [
+  0.00361799263249705,
+  0.21600859969303202
+ ],
+ "Brier": 0.05232835697664003,
+ "mean predicted": 0.10232521459301296,
+ "cost r=3 model": 14.798850574712644,
+ "cost r=3 persistence": 15.517241379310345,
+ "persistence cutoff": 0.12153488097318546,
+ "cost r=3 never alert": 12.068965517241379,
+ "cost r=3 always alert": 95.97701149425288,
+ "saving vs persistence": 0.7183908045977011,
+ "saving interval": [
+  0.14367816091954022,
+  1.5804597701149428
+ ],
+ "alerts": 47,
+ "hits": 7,
+ "missed": 21
+}

@@ -1,0 +1,9 @@
+arm,1. mean and pooled PR-AUC both higher,"2. cheaper at r=3, interval excludes 0",3. better in more than half the years,saving per 100 days,2.5%,97.5%,years better,adopted
+logistic | price,True,False,False,0.2704,0.0000,0.8111,3/7,False
+logistic | extended,True,False,True,0.3862,-5.6006,6.7980,6/7,False
+forest | price,False,False,False,1.2746,-1.1201,3.7466,3/7,False
+SVM | price,False,False,True,0.6566,-0.7339,2.0085,4/7,False
+boosting | price,False,False,True,0.5021,-2.3175,3.1286,4/7,False
+forest | extended,False,False,True,2.3175,-1.5450,6.5662,4/7,False
+SVM | extended,True,False,True,2.3561,-2.1244,7.8418,6/7,False
+boosting | extended,False,False,True,3.5149,-0.4635,7.9954,4/7,False

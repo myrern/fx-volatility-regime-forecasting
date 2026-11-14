@@ -1,0 +1,10 @@
+,PR-AUC mean,SE,PR-AUC pooled,Brier,cost r=3,settings,highest p
+"locked (price only, C=1)",0.4377,0.1054,0.6316,0.1158,31.4021,,0.9902
+logistic | price,0.4389,0.1059,0.6332,0.1157,31.1317,C=0.3,0.9905
+logistic | extended,0.4970,0.1071,0.6445,0.1126,31.0158,C=10,0.9959
+forest | price,0.4312,0.0954,0.5525,0.1189,30.1275,"{'min_samples_leaf': 50, 'max_features': 4}",0.7841
+SVM | price,0.4358,0.1044,0.6318,0.1172,30.7455,"{'kernel': 'rbf', 'gamma': 0.001, 'C': 100}, class_weight=balanced, Platt",0.9741
+boosting | price,0.4296,0.0938,0.5124,0.1262,30.9000,"{'learning_rate': 0.1, 'max_depth': 3, 'min_samples_leaf': 20, 'max_features': 1.0}",0.7666
+forest | extended,0.4406,0.1020,0.5944,0.1241,29.0846,"{'min_samples_leaf': 50, 'max_features': 1}",0.5414
+SVM | extended,0.4874,0.1075,0.6602,0.1151,29.0460,"{'kernel': 'linear', 'C': 0.1}, class_weight=balanced, Platt",0.9457
+boosting | extended,0.4691,0.0994,0.5685,0.1171,27.8872,"{'learning_rate': 0.05, 'max_depth': 2, 'min_samples_leaf': 200, 'max_features': 1.0}",0.9653

@@ -1,0 +1,11 @@
+item,what happened,where logged
+r = 3 headline,"chosen after seeing the 2014-2023 validation results (with the professor's agreement), not before",BUILD_LOG step 20
+random forest,"second tuning round (max_features, max_samples) added after external feedback; 54 settings in total",step 20c
+one-SE rule,"gave degenerate picks (constant forest, smoothest SVM corner): paired-SE diagnostic and best-mean arms added afterwards, labelled as additions",steps 20a-20d
+SVM class weights,"balanced class weights added after the unweighted round failed (ties at -1, unstable Platt slope); both rounds reported",step 20d
+SVM calibration,"Platt scaling uses contiguous, unpurged internal folds (limitation)",step 20d
+"adoption rule, criterion 2","almost impossible to pass with 7 scored years; no model passes it, so the locked logistic stays",step 20
+boosting early stopping,chronological hold-out instead of the lecture's random hold-out (declared before running),step 20e
+pairs notebook,"uses the Part 1 folds, not the '2010-2018 training' wording of the first step 21 plan",step 21
+implied-volatility benchmark,"added after seeing the equity-index result of step 23, logged as step 26 before running",step 26
+stress test,"window stays inside the training range of volatility, so the extrapolation expectation could not be tested",step 22
