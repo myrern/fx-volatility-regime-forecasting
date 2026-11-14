@@ -11,3 +11,5 @@ data/processed/*
 !data/processed/.gitkeep
 LectureNotes/
 presentation/
+.pytest_cache/
+reports/

@@ -41,6 +41,12 @@ FRED_SERIES = {
 }
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
+# Long USD/NOK history for the robustness check: Federal Reserve noon New York
+# buying rate, daily from 1971. Kept as its own raw file, not merged onto the
+# Yahoo calendar.
+LONG_HISTORY = {"dexnous": "DEXNOUS"}
+LONG_HISTORY_START = "1971-01-01"
+
 # Daily Geopolitical Risk index (Caldara and Iacoviello), newspaper-based.
 GPR_URL = "https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls"
 
@@ -66,6 +72,22 @@ def pull_fred(series_id: str, start: str = START) -> pd.Series:
     return s.rename(series_id)
 
 
+# Market-implied volatility for the equity indices (step 26): FRED series, cached under data/raw/pairs/.
+IMPLIED_VOL = {"SP500": "VIXCLS", "NASDAQ": "VXNCLS"}
+
+
+def load_implied_vol(index_name: str, trading_days: pd.DatetimeIndex) -> pd.Series:
+    """Implied-volatility index for an equity index, on that index's trading days. Forward-filled across holidays
+    only: the value on day t is the index closing level of day t (or the last earlier one), never a later one."""
+    series_id = IMPLIED_VOL[index_name]
+    path = RAW_DIR / "pairs" / f"{series_id.lower()}.parquet"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pull_fred(series_id, "2009-10-01").to_frame("level").to_parquet(path)
+    s = pd.read_parquet(path)["level"].dropna()
+    return s.reindex(s.index.union(trading_days)).ffill().reindex(trading_days).rename("vix_level")
+
+
 def pull_gpr() -> pd.Series:
     """Daily GPR index (calendar days) from the authors' public .xls file."""
     resp = requests.get(GPR_URL, timeout=60)
@@ -84,8 +106,45 @@ def download_raw(start: str = START) -> None:
         pull_yahoo(ticker, start)[["close"]].to_parquet(RAW_DIR / f"{name.lower()}.parquet")
     for name, series_id in FRED_SERIES.items():
         pull_fred(series_id, min(start, FRED_LEAD_IN)).to_frame(name).to_parquet(RAW_DIR / f"{name}.parquet")
+    for name, series_id in LONG_HISTORY.items():
+        pull_fred(series_id, LONG_HISTORY_START).dropna().to_frame(name).to_parquet(RAW_DIR / f"{name}.parquet")
     gpr = pull_gpr()
     gpr[gpr.index >= min(start, FRED_LEAD_IN)].to_frame().to_parquet(RAW_DIR / "gpr.parquet")
+
+
+# Part 2 (notebook 04): the currency pairs the final model is tested on. USD/NOK itself is the reference.
+PAIRS = {
+    "EURUSD": "EURUSD=X",
+    "GBPUSD": "GBPUSD=X",
+    "USDJPY": "JPY=X",
+    "AUDUSD": "AUDUSD=X",
+    "USDCAD": "CAD=X",
+    "USDCHF": "CHF=X",
+    "USDSEK": "SEK=X",
+}
+
+
+# Equity indices (step 23): a different asset class for the same model.
+INDICES = {"SP500": "^GSPC", "NASDAQ": "^IXIC"}
+
+
+def load_pair(name: str) -> pd.DataFrame:
+    """Daily OHLC for one test pair, one equity index or 'USDNOK', pulled from Yahoo once and cached under
+    data/raw/pairs/. FX gets the same bad-tick cleaning as USD/NOK. For an index only a close outside the
+    day's high-low range is dropped: the FX spike rule would delete real crash and rebound days (March 2020)."""
+    path = RAW_DIR / "pairs" / f"{name.lower()}.parquet"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        ticker = USDNOK if name == "USDNOK" else {**PAIRS, **INDICES}[name]
+        pull_yahoo(ticker).to_parquet(path)
+    raw = pd.read_parquet(path)
+    if name in INDICES:
+        outside = np.maximum(np.log(raw["close"] / raw["high"]), np.log(raw["low"] / raw["close"])) > 0.005
+        clean, dropped = raw[~outside], raw.index[outside]
+    else:
+        clean, dropped = clean_usdnok(raw)
+    print(f"{name}: dropped {len(dropped)} bad rows {[d.date().isoformat() for d in dropped]}")
+    return clean
 
 
 def clean_usdnok(fx: pd.DataFrame) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
