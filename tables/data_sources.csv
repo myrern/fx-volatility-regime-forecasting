@@ -1,8 +1,28 @@
-series,provider,ticker / code,pulled
-"USD/NOK, EURUSD, GBPUSD, USDJPY, USDSEK daily OHLC",Yahoo Finance (yfinance),"NOK=X, EURUSD=X, GBPUSD=X, JPY=X, SEK=X",2026-09-21 (data/raw/usdnok.parquet and basket files)
-"AUDUSD, USDCAD, USDCHF daily OHLC",Yahoo Finance (yfinance),"AUDUSD=X, CAD=X, CHF=X",2026-11-11
-"S&P 500, Nasdaq Composite daily OHLC",Yahoo Finance (yfinance),"^GSPC, ^IXIC",2026-11-11
-VIX and VXN (implied volatility of the S&P 500 and Nasdaq-100),FRED,"VIXCLS, VXNCLS",2026-11-11
-OVX (crude oil volatility index),FRED,OVXCLS,2026-10-14
-Brent crude (stress-test chart only),FRED,DCOILBRENTEU,2026-09-21
-"Scheduled FOMC, CPI and payrolls dates",Federal Reserve and BLS public calendars,data/events.csv,2026-11-03 (file last written)
+series,provider,ticker / code,frequency,pulled (file written),rows,first,last,file,note
+"USD/NOK OHLC (merged table, Part 1)",Yahoo Finance,NOK=X,daily,2026-09-21,4352,2010-01-01,2026-09-21,data/raw/usdnok.parquet,"7 bad rows dropped by src.data.clean_usdnok -> 4,345 rows in merged.parquet"
+EURUSD close (merged table),Yahoo Finance,EURUSD=X,daily,2026-09-21,4352,2010-01-01,2026-09-21,data/raw/eurusd.parquet,used for the earlier feature search only
+GBPUSD close (merged table),Yahoo Finance,GBPUSD=X,daily,2026-09-21,4352,2010-01-01,2026-09-21,data/raw/gbpusd.parquet,used for the earlier feature search only
+USDJPY close (merged table),Yahoo Finance,JPY=X,daily,2026-09-21,4352,2010-01-01,2026-09-21,data/raw/usdjpy.parquet,used for the earlier feature search only
+USDSEK close (merged table),Yahoo Finance,SEK=X,daily,2026-09-21,4352,2010-01-01,2026-09-21,data/raw/usdsek.parquet,used for the earlier feature search only
+"Brent crude, USD per barrel",FRED (St. Louis Fed),DCOILBRENTEU,daily,2026-09-21,4289,2009-10-01,2026-09-15,data/raw/brent.parquet,
+CBOE VIX,FRED (St. Louis Fed),VIXCLS,daily,2026-09-21,4300,2009-10-01,2026-09-18,data/raw/vix.parquet,
+CBOE crude oil volatility index (OVX),FRED (St. Louis Fed),OVXCLS,daily,2026-10-14,4285,2009-10-01,2026-10-12,data/raw/ovx.parquet,
+CBOE 3-month VIX (VXV),FRED (St. Louis Fed),VXVCLS,daily,2026-10-17,4286,2009-10-01,2026-10-15,data/raw/vxv.parquet,
+US Economic Policy Uncertainty (daily),FRED (St. Louis Fed),USEPUINDXD,daily,2026-10-17,6224,2009-10-01,2026-10-15,data/raw/epu.parquet,
+US 10Y-2Y yield spread,FRED (St. Louis Fed),T10Y2Y,daily,2026-09-21,4243,2009-10-01,2026-09-18,data/raw/t10y2y.parquet,
+US Fed Funds rate,FRED (St. Louis Fed),FEDFUNDS,monthly,2026-09-21,203,2009-10-01,2026-08-01,data/raw/fedfunds.parquet,
+Daily Geopolitical Risk index (GPR),Caldara and Iacoviello (public download),data_gpr_daily_recent.xls,daily,2026-10-17,6222,2009-10-01,2026-10-13,data/raw/gpr.parquet,https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls
+"USD/NOK noon buying rate (long history, step 16 only)",FRED (Federal Reserve),DEXNOUS,daily,2026-11-02,13994,1971-01-04,2026-10-23,data/raw/dexnous.parquet,
+USDNOK daily OHLC (Part 2),Yahoo Finance,NOK=X,daily,2026-11-11,4389,2010-01-01,2026-11-11,data/raw/pairs/usdnok.parquet,raw file before cleaning
+EURUSD daily OHLC (Part 2),Yahoo Finance,EURUSD=X,daily,2026-11-11,4389,2010-01-01,2026-11-11,data/raw/pairs/eurusd.parquet,raw file before cleaning
+GBPUSD daily OHLC (Part 2),Yahoo Finance,GBPUSD=X,daily,2026-11-11,4389,2010-01-01,2026-11-11,data/raw/pairs/gbpusd.parquet,raw file before cleaning
+USDJPY daily OHLC (Part 2),Yahoo Finance,JPY=X,daily,2026-11-11,4389,2010-01-01,2026-11-11,data/raw/pairs/usdjpy.parquet,raw file before cleaning
+AUDUSD daily OHLC (Part 2),Yahoo Finance,AUDUSD=X,daily,2026-11-11,4388,2010-01-01,2026-11-11,data/raw/pairs/audusd.parquet,raw file before cleaning
+USDCAD daily OHLC (Part 2),Yahoo Finance,CAD=X,daily,2026-11-11,4388,2010-01-01,2026-11-11,data/raw/pairs/usdcad.parquet,raw file before cleaning
+USDCHF daily OHLC (Part 2),Yahoo Finance,CHF=X,daily,2026-11-11,4386,2010-01-01,2026-11-11,data/raw/pairs/usdchf.parquet,raw file before cleaning
+USDSEK daily OHLC (Part 2),Yahoo Finance,SEK=X,daily,2026-11-11,4389,2010-01-01,2026-11-11,data/raw/pairs/usdsek.parquet,raw file before cleaning
+SP500 daily OHLC (Part 2),Yahoo Finance,^GSPC,daily,2026-11-11,4241,2010-01-04,2026-11-11,data/raw/pairs/sp500.parquet,raw file before cleaning
+NASDAQ daily OHLC (Part 2),Yahoo Finance,^IXIC,daily,2026-11-11,4241,2010-01-04,2026-11-11,data/raw/pairs/nasdaq.parquet,raw file before cleaning
+"VIX (implied volatility, benchmark for SP500)",FRED (St. Louis Fed),VIXCLS,daily,2026-11-11,4337,2009-10-01,2026-11-10,data/raw/pairs/vixcls.parquet,
+"VXN (implied volatility, benchmark for NASDAQ)",FRED (St. Louis Fed),VXNCLS,daily,2026-11-11,4306,2009-10-01,2026-11-10,data/raw/pairs/vxncls.parquet,
+"Scheduled FOMC, CPI and payrolls dates",Federal Reserve meeting calendars; BLS release archives,data/events.csv,event dates,2026-11-03,1061,1994-02-04,2027-12-08,data/events.csv,"273 FOMC, 394 CPI, 394 payrolls; includes scheduled dates after the data end"

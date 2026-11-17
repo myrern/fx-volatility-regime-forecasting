@@ -1,0 +1,14 @@
+,onset pooled PR-AUC,onset days,onset positives,onset rate (no-skill)
+persistence (20-day volatility),0.3778,2093.0000,245.0000,0.1171
+"logistic, log 20-day volatility only",0.3819,2093.0000,245.0000,0.1171
+HAR regression to probability,0.3637,2093.0000,245.0000,0.1171
+"GARCH(1,1) to probability",0.3045,2093.0000,245.0000,0.1171
+"locked (price only, C=1)",0.3701,2093.0000,245.0000,0.1171
+logistic | price,0.3722,2093.0000,245.0000,0.1171
+logistic | extended,0.3734,2093.0000,245.0000,0.1171
+forest | price,0.3514,2093.0000,245.0000,0.1171
+SVM | price,0.3732,2093.0000,245.0000,0.1171
+boosting | price,0.3199,2093.0000,245.0000,0.1171
+forest | extended,0.3449,2093.0000,245.0000,0.1171
+SVM | extended,0.3960,2093.0000,245.0000,0.1171
+boosting | extended,0.3700,2093.0000,245.0000,0.1171

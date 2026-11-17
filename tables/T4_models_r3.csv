@@ -1,0 +1,17 @@
+,PR-AUC mean,SE,PR-AUC pooled,Brier,cost r=3
+no-skill (predict the base rate),0.2999,,0.2101,0.1661,
+never alert,,,,,63.0359
+always alert,,,,,78.9880
+"persistence (20-day volatility, tuned cutoff)",0.4306,0.1065,0.6138,,38.5091
+"logistic, log 20-day volatility only",0.4306,0.1065,0.6262,0.1165,30.5523
+HAR regression to probability,0.4264,0.1071,0.6235,0.1184,31.0931
+"GARCH(1,1) to probability",0.4100,0.1127,0.6099,0.1205,35.0715
+"locked (price only, C=1)",0.4377,0.1054,0.6316,0.1158,31.4021
+logistic | price,0.4389,0.1059,0.6332,0.1157,31.1317
+logistic | extended,0.4970,0.1071,0.6445,0.1126,31.0158
+forest | price,0.4312,0.0954,0.5525,0.1189,30.1275
+SVM | price,0.4358,0.1044,0.6318,0.1172,30.7455
+boosting | price,0.4296,0.0938,0.5124,0.1262,30.9000
+forest | extended,0.4406,0.1020,0.5944,0.1241,29.0846
+SVM | extended,0.4874,0.1075,0.6602,0.1151,29.0460
+boosting | extended,0.4691,0.0994,0.5685,0.1171,27.8872

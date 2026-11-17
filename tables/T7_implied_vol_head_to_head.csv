@@ -1,0 +1,13 @@
+,,saving (95% interval),interval excludes 0,years first better
+SP500,price only vs persistence,6.9 (0.7 to 14.2),True,7/8
+SP500,implied-vol rule vs persistence,2.4 (-3.3 to 8.7),False,7/8
+SP500,price only vs implied only,-1.4 (-6.3 to 3.7),False,1/8
+SP500,implied only vs implied-vol rule,5.8 (1.1 to 11.8),True,0/8
+SP500,price + implied vs price only,1.5 (-2.6 to 5.6),False,7/8
+SP500,price + implied vs implied only,0.1 (-1.7 to 2.0),False,4/8
+NASDAQ,price only vs persistence,6.2 (1.0 to 11.6),True,8/9
+NASDAQ,implied-vol rule vs persistence,4.3 (-2.2 to 11.0),False,8/9
+NASDAQ,price only vs implied only,-4.9 (-10.7 to 0.2),False,0/9
+NASDAQ,implied only vs implied-vol rule,6.8 (1.9 to 12.7),True,0/9
+NASDAQ,price + implied vs price only,5.1 (0.5 to 10.7),True,9/9
+NASDAQ,price + implied vs implied only,0.2 (-1.5 to 1.6),False,2/9

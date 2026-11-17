@@ -566,6 +566,7 @@
  "implied_vol_benchmark": {
   "SP500 | persistence": {
    "PR-AUC mean": 0.454,
+   "SE": 0.1125,
    "PR-AUC pooled": 0.6572,
    "cost r=3": 37.5499,
    "cost r=4": 48.1644,
@@ -578,6 +579,7 @@
   },
   "SP500 | implied-vol rule": {
    "PR-AUC mean": 0.5681,
+   "SE": 0.1138,
    "PR-AUC pooled": 0.7281,
    "cost r=3": 35.1157,
    "cost r=4": 42.6975,
@@ -590,6 +592,7 @@
   },
   "SP500 | price only": {
    "PR-AUC mean": 0.5052,
+   "SE": 0.1168,
    "PR-AUC pooled": 0.7264,
    "cost r=3": 30.6864,
    "cost r=4": 35.7542,
@@ -602,6 +605,7 @@
   },
   "SP500 | implied only": {
    "PR-AUC mean": 0.5681,
+   "SE": 0.1138,
    "PR-AUC pooled": 0.7192,
    "cost r=3": 29.2897,
    "cost r=4": 34.0383,
@@ -614,6 +618,7 @@
   },
   "SP500 | price + implied": {
    "PR-AUC mean": 0.5565,
+   "SE": 0.1139,
    "PR-AUC pooled": 0.7379,
    "cost r=3": 29.17,
    "cost r=4": 34.3575,
@@ -626,6 +631,7 @@
   },
   "SP500 | price only vs persistence": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -638,6 +644,7 @@
   },
   "SP500 | implied-vol rule vs persistence": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -650,6 +657,7 @@
   },
   "SP500 | price only vs implied only": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -662,6 +670,7 @@
   },
   "SP500 | implied only vs implied-vol rule": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -674,6 +683,7 @@
   },
   "SP500 | price + implied vs price only": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -686,6 +696,7 @@
   },
   "SP500 | price + implied vs implied only": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -698,6 +709,7 @@
   },
   "NASDAQ | persistence": {
    "PR-AUC mean": 0.5004,
+   "SE": 0.0993,
    "PR-AUC pooled": 0.7283,
    "cost r=3": 38.9465,
    "cost r=4": 48.6433,
@@ -710,6 +722,7 @@
   },
   "NASDAQ | implied-vol rule": {
    "PR-AUC mean": 0.5818,
+   "SE": 0.1043,
    "PR-AUC pooled": 0.7843,
    "cost r=3": 34.6768,
    "cost r=4": 41.1812,
@@ -722,6 +735,7 @@
   },
   "NASDAQ | price only": {
    "PR-AUC mean": 0.5339,
+   "SE": 0.1045,
    "PR-AUC pooled": 0.7647,
    "cost r=3": 32.7215,
    "cost r=4": 39.9042,
@@ -734,6 +748,7 @@
   },
   "NASDAQ | implied only": {
    "PR-AUC mean": 0.5818,
+   "SE": 0.1043,
    "PR-AUC pooled": 0.7685,
    "cost r=3": 27.8532,
    "cost r=4": 33.4796,
@@ -746,6 +761,7 @@
   },
   "NASDAQ | price + implied": {
    "PR-AUC mean": 0.5745,
+   "SE": 0.1054,
    "PR-AUC pooled": 0.7802,
    "cost r=3": 27.6536,
    "cost r=4": 34.3176,
@@ -758,6 +774,7 @@
   },
   "NASDAQ | price only vs persistence": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -770,6 +787,7 @@
   },
   "NASDAQ | implied-vol rule vs persistence": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -782,6 +800,7 @@
   },
   "NASDAQ | price only vs implied only": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -794,6 +813,7 @@
   },
   "NASDAQ | implied only vs implied-vol rule": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -806,6 +826,7 @@
   },
   "NASDAQ | price + implied vs price only": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -818,6 +839,7 @@
   },
   "NASDAQ | price + implied vs implied only": {
    "PR-AUC mean": NaN,
+   "SE": NaN,
    "PR-AUC pooled": NaN,
    "cost r=3": NaN,
    "cost r=4": NaN,
@@ -827,6 +849,200 @@
    "saving 97.5%": 1.5962,
    "years first better": 2.0,
    "scored years": 9.0
+  }
+ },
+ "t4_models_r3": {
+  "no-skill (predict the base rate)": {
+   "PR-AUC mean": 0.2999,
+   "SE": NaN,
+   "PR-AUC pooled": 0.2101,
+   "Brier": 0.1661,
+   "cost r=3": NaN
+  },
+  "never alert": {
+   "PR-AUC mean": NaN,
+   "SE": NaN,
+   "PR-AUC pooled": NaN,
+   "Brier": NaN,
+   "cost r=3": 63.0359
+  },
+  "always alert": {
+   "PR-AUC mean": NaN,
+   "SE": NaN,
+   "PR-AUC pooled": NaN,
+   "Brier": NaN,
+   "cost r=3": 78.988
+  },
+  "persistence (20-day volatility, tuned cutoff)": {
+   "PR-AUC mean": 0.4306,
+   "SE": 0.1065,
+   "PR-AUC pooled": 0.6138,
+   "Brier": NaN,
+   "cost r=3": 38.5091
+  },
+  "logistic, log 20-day volatility only": {
+   "PR-AUC mean": 0.4306,
+   "SE": 0.1065,
+   "PR-AUC pooled": 0.6262,
+   "Brier": 0.1165,
+   "cost r=3": 30.5523
+  },
+  "HAR regression to probability": {
+   "PR-AUC mean": 0.4264,
+   "SE": 0.1071,
+   "PR-AUC pooled": 0.6235,
+   "Brier": 0.1184,
+   "cost r=3": 31.0931
+  },
+  "GARCH(1,1) to probability": {
+   "PR-AUC mean": 0.41,
+   "SE": 0.1127,
+   "PR-AUC pooled": 0.6099,
+   "Brier": 0.1205,
+   "cost r=3": 35.0715
+  },
+  "locked (price only, C=1)": {
+   "PR-AUC mean": 0.4377,
+   "SE": 0.1054,
+   "PR-AUC pooled": 0.6316,
+   "Brier": 0.1158,
+   "cost r=3": 31.4021
+  },
+  "logistic | price": {
+   "PR-AUC mean": 0.4389,
+   "SE": 0.1059,
+   "PR-AUC pooled": 0.6332,
+   "Brier": 0.1157,
+   "cost r=3": 31.1317
+  },
+  "logistic | extended": {
+   "PR-AUC mean": 0.497,
+   "SE": 0.1071,
+   "PR-AUC pooled": 0.6445,
+   "Brier": 0.1126,
+   "cost r=3": 31.0158
+  },
+  "forest | price": {
+   "PR-AUC mean": 0.4312,
+   "SE": 0.0954,
+   "PR-AUC pooled": 0.5525,
+   "Brier": 0.1189,
+   "cost r=3": 30.1275
+  },
+  "SVM | price": {
+   "PR-AUC mean": 0.4358,
+   "SE": 0.1044,
+   "PR-AUC pooled": 0.6318,
+   "Brier": 0.1172,
+   "cost r=3": 30.7455
+  },
+  "boosting | price": {
+   "PR-AUC mean": 0.4296,
+   "SE": 0.0938,
+   "PR-AUC pooled": 0.5124,
+   "Brier": 0.1262,
+   "cost r=3": 30.9
+  },
+  "forest | extended": {
+   "PR-AUC mean": 0.4406,
+   "SE": 0.102,
+   "PR-AUC pooled": 0.5944,
+   "Brier": 0.1241,
+   "cost r=3": 29.0846
+  },
+  "SVM | extended": {
+   "PR-AUC mean": 0.4874,
+   "SE": 0.1075,
+   "PR-AUC pooled": 0.6602,
+   "Brier": 0.1151,
+   "cost r=3": 29.046
+  },
+  "boosting | extended": {
+   "PR-AUC mean": 0.4691,
+   "SE": 0.0994,
+   "PR-AUC pooled": 0.5685,
+   "Brier": 0.1171,
+   "cost r=3": 27.8872
+  }
+ },
+ "onset_pr_auc": {
+  "persistence (20-day volatility)": {
+   "onset pooled PR-AUC": 0.3778,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "logistic, log 20-day volatility only": {
+   "onset pooled PR-AUC": 0.3819,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "HAR regression to probability": {
+   "onset pooled PR-AUC": 0.3637,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "GARCH(1,1) to probability": {
+   "onset pooled PR-AUC": 0.3045,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "locked (price only, C=1)": {
+   "onset pooled PR-AUC": 0.3701,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "logistic | price": {
+   "onset pooled PR-AUC": 0.3722,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "logistic | extended": {
+   "onset pooled PR-AUC": 0.3734,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "forest | price": {
+   "onset pooled PR-AUC": 0.3514,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "SVM | price": {
+   "onset pooled PR-AUC": 0.3732,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "boosting | price": {
+   "onset pooled PR-AUC": 0.3199,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "forest | extended": {
+   "onset pooled PR-AUC": 0.3449,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "SVM | extended": {
+   "onset pooled PR-AUC": 0.396,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
+  },
+  "boosting | extended": {
+   "onset pooled PR-AUC": 0.37,
+   "onset days": 2093.0,
+   "onset positives": 245.0,
+   "onset rate (no-skill)": 0.1171
   }
  },
  "stress_test": {

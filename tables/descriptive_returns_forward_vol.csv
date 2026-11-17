@@ -1,0 +1,5 @@
+sample,series,count,mean,std,skewness,excess kurtosis,min,median,max,annualised std
+full sample 2010-2026,USD/NOK daily log return,4344,0.000113311,0.0074147,0.597406,6.07435,-0.040189,-6.95642e-05,0.0870845,0.117705
+full sample 2010-2026,forward 10-day volatility (annualised),4335,0.108093,0.0466563,2.87644,22.7203,0.0229872,0.101236,0.613384,
+through 2023 (before the locked test set),USD/NOK daily log return,3638,0.000156047,0.00765476,0.595981,6.06617,-0.040189,-3.14033e-05,0.0870845,0.121516
+through 2023 (before the locked test set),forward 10-day volatility (annualised),3639,0.111575,0.0481538,2.90213,22.8305,0.0268552,0.104448,0.613384,

@@ -1,13 +1,13 @@
-year,train rows,label cutoff,validation days,high-vol days,scored
-2012,509,0.1681,261,7,False
-2013,770,0.1542,260,22,False
-2014,1030,0.1496,261,20,True
-2015,1291,0.1430,261,119,True
-2016,1552,0.1511,261,10,True
-2017,1813,0.1462,258,0,False
-2018,2071,0.1416,261,1,False
-2019,2332,0.1374,259,0,False
-2020,2591,0.1331,260,127,True
-2021,2851,0.1374,259,38,True
-2022,3110,0.1369,259,162,True
-2023,3369,0.1422,250,67,True
+year,train rows,label cutoff,validation days,high-vol days,scored,why not scored
+2012,509,0.1681,261,7,False,history only (scoring starts in 2014; short training window)
+2013,770,0.1542,260,22,False,history only (scoring starts in 2014; short training window)
+2014,1030,0.1496,261,20,True,
+2015,1291,0.1430,261,119,True,
+2016,1552,0.1511,261,10,True,
+2017,1813,0.1462,258,0,False,fewer than 10 high-volatility days
+2018,2071,0.1416,261,1,False,fewer than 10 high-volatility days
+2019,2332,0.1374,259,0,False,fewer than 10 high-volatility days
+2020,2591,0.1331,260,127,True,
+2021,2851,0.1374,259,38,True,
+2022,3110,0.1369,259,162,True,
+2023,3369,0.1422,250,67,True,

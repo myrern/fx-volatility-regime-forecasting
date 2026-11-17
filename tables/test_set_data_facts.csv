@@ -1,0 +1,13 @@
+,value
+merged.parquet rows,4345
+merged first,2010-01-01
+merged last,2026-09-21
+test rows (from 2024-01-01),706
+test rows without a label (last 10 days),10
+labelled test rows,696
+first labelled,2024-01-01
+last labelled,2026-09-07
+label cutoff (training rows before 2024),0.14324837530874449
+high-volatility days,28
+base rate,0.040229885057471264
+training rows (t+10 before 2024),3629
